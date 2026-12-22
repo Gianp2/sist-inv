@@ -331,8 +331,8 @@ export function ProductDetailModal({ isOpen, onClose, product, onEdit, priceHist
               )}
 
               {pHist.length > 0 ? (
-                <div className="border border-neutral-200 rounded-xl overflow-hidden bg-white">
-                  <table className="w-full text-left text-xs">
+                <div className="border border-neutral-200 rounded-xl overflow-x-auto bg-white" role="region" aria-label="Tabla de detalles; desplazamiento horizontal" tabIndex={0}>
+              <table className="w-full text-left text-xs">
                     <thead className="bg-neutral-50 text-neutral-600 font-bold border-b border-neutral-200">
                       <tr>
                         <th className="p-2.5">Fecha y Hora</th>
@@ -402,8 +402,8 @@ export function ProductDetailModal({ isOpen, onClose, product, onEdit, priceHist
                 </div>
 
                 {cHist.length > 0 ? (
-                  <div className="border border-neutral-200 rounded-xl overflow-hidden bg-white">
-                    <table className="w-full text-left text-xs">
+                  <div className="border border-neutral-200 rounded-xl overflow-x-auto bg-white" role="region" aria-label="Tabla de detalles; desplazamiento horizontal" tabIndex={0}>
+              <table className="w-full text-left text-xs">
                       <thead className="bg-neutral-50 text-neutral-600 font-bold border-b border-neutral-200">
                         <tr>
                           <th className="p-2.5">Fecha</th>
@@ -459,7 +459,7 @@ export function ProductDetailModal({ isOpen, onClose, product, onEdit, priceHist
               </span>
             </div>
 
-            <div className="border border-neutral-200 rounded-xl overflow-hidden">
+            <div className="border border-neutral-200 rounded-xl overflow-x-auto" role="region" aria-label="Tabla de detalles; desplazamiento horizontal" tabIndex={0}>
               <table className="w-full text-left text-xs">
                 <thead className="bg-neutral-50 text-neutral-600 font-bold border-b border-neutral-200">
                   <tr>
@@ -524,5 +524,6 @@ export function ProductDetailModal({ isOpen, onClose, product, onEdit, priceHist
     </Modal>
   );
 }
+
 
 

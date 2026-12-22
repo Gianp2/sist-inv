@@ -95,9 +95,9 @@ export function Navbar({ onMenuClick }) {
 
   return (
     <>
-      <header className="card-panel sticky top-0 z-30 h-16 bg-white border-b border-neutral-200 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 text-neutral-900">
+      <header className="app-header card-panel sticky top-0 z-30 bg-white border-b border-neutral-200 px-3 sm:px-6 flex items-center justify-between gap-1.5 lg:gap-4 text-neutral-900">
         {/* Left Section: Mobile Menu & Breadcrumbs */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 lg:flex-none">
           <button
             onClick={onMenuClick}
             className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-neutral-800 hover:bg-neutral-100 transition-colors cursor-pointer shrink-0"
@@ -105,53 +105,55 @@ export function Navbar({ onMenuClick }) {
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="lg:hidden flex items-center min-w-0">
-            <span className="text-xs font-bold text-neutral-900 truncate max-w-[110px]" title={businessName}>
+          <div className="lg:hidden flex items-center min-w-0 flex-1">
+            <span className="text-xs font-bold text-neutral-900 truncate block w-full max-w-[180px]" title={businessName}>
               {businessName}
             </span>
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden lg:block">
             <Breadcrumbs />
           </div>
         </div>
 
         {/* Middle Section: Global Search trigger */}
-        <div className="flex-1 max-w-md mx-1 sm:mx-0">
+        <div className="flex-none lg:flex-1 lg:max-w-md min-w-0">
           <button
             onClick={() => setSearchOpen(true)}
-            className="w-full flex items-center justify-between px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-neutral-50 text-neutral-700 text-xs transition-colors cursor-pointer border border-neutral-200 shadow-2xs"
+            aria-label="Buscar productos y clientes"
+            className="header-control flex items-center justify-center lg:justify-between w-11 lg:w-full lg:px-3.5 rounded-xl bg-white hover:bg-neutral-50 text-neutral-700 text-xs transition-colors cursor-pointer border border-neutral-200 shadow-2xs"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-400 shrink-0" />
-              <span className="hidden sm:inline text-neutral-700 font-medium truncate">Buscar prendas, SKU, marcas...</span>
-              <span className="sm:hidden text-neutral-600 font-medium text-[11px] truncate">Buscar...</span>
+              <Search className="w-5 h-5 lg:w-4 lg:h-4 text-neutral-400 shrink-0" />
+              <span className="hidden lg:inline text-neutral-700 font-medium truncate">Buscar prendas, SKU, marcas...</span>
+              
             </div>
-            <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-neutral-200 rounded-md text-neutral-500 shadow-2xs">
+            <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-neutral-200 rounded-md text-neutral-500 shadow-2xs">
               ⌘K
             </kbd>
           </button>
         </div>
 
         {/* Right Section: Alerts Notification, Admin badge, Cash status */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
           {/* Quick Cash Status badge */}
           <button
             onClick={() => navigate('/caja')}
             title={isCashOpen ? 'Turno de caja ABIERTO' : 'Caja CERRADA'}
-            className={`flex items-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+            aria-label={isCashOpen ? "Caja abierta" : "Caja cerrada"}
+            className={`header-control flex items-center justify-center gap-1 px-2 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
               isCashOpen
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                 : 'bg-neutral-100 text-neutral-700 border-neutral-200 hover:bg-neutral-200'
             }`}
           >
             <CircleDollarSign className={`w-3.5 h-3.5 ${isCashOpen ? 'text-emerald-600' : 'text-neutral-500'}`} />
-            <span className="hidden md:inline">{isCashOpen ? 'Caja Abierta' : 'Caja Cerrada'}</span>
+            <span className="hidden xl:inline">{isCashOpen ? 'Caja Abierta' : 'Caja Cerrada'}</span>
           </button>
 
           {/* Role Status Badge (Read-only security badge) */}
           <div
             title={`Sesión activa: ${roleLabel} (${user?.email || ''})`}
-            className={`flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border shadow-2xs select-none ${
+            className={`hidden xl:flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border shadow-2xs select-none ${
               isOwner
                 ? 'bg-neutral-900 text-white border-neutral-800'
                 : 'bg-blue-50 text-blue-900 border-blue-200'
@@ -170,7 +172,7 @@ export function Navbar({ onMenuClick }) {
             <button
               onClick={handleToggleAlerts}
               aria-label="Alertas y Notificaciones"
-              className="relative p-2 rounded-xl text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer border border-neutral-200/80 shadow-2xs bg-white"
+              className="header-control relative flex items-center justify-center p-2 rounded-xl text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer border border-neutral-200/80 shadow-2xs bg-white"
             >
               <Bell className="w-4 h-4" />
               {hasUnreadAlerts && (
@@ -182,8 +184,8 @@ export function Navbar({ onMenuClick }) {
 
             {/* Alerts Dropdown Panel (Responsive Width for Mobile) */}
             {alertsOpen && (
-              <div className="card-panel fixed sm:absolute right-2 sm:right-0 top-16 sm:top-12 z-50 w-[calc(100vw-1rem)] sm:w-96 max-w-sm rounded-2xl bg-white border border-neutral-200 shadow-xl p-4 space-y-3.5 text-neutral-900 animate-in fade-in zoom-in-95 duration-150">
-                <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5">
+              <div className="notification-panel card-panel fixed lg:absolute lg:right-0 lg:top-12 z-50 lg:w-96 max-w-sm rounded-2xl bg-white border border-neutral-200 shadow-xl p-4 space-y-3.5 text-neutral-900 animate-in fade-in zoom-in-95 duration-150">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-xs uppercase tracking-wider text-neutral-800">
                       Centro de Notificaciones
@@ -202,14 +204,15 @@ export function Navbar({ onMenuClick }) {
                     {hasUnreadAlerts && (
                       <button
                         onClick={handleMarkAsRead}
-                        className="text-[10px] font-bold text-neutral-500 hover:text-neutral-900 px-1.5 py-0.5 rounded hover:bg-neutral-100 cursor-pointer transition-colors"
+                        className="min-h-9 text-xs font-medium text-neutral-500 hover:text-neutral-900 px-2 py-1 rounded hover:bg-neutral-100 cursor-pointer transition-colors"
                       >
                         Marcar leídas
                       </button>
                     )}
                     <button
                       onClick={() => setAlertsOpen(false)}
-                      className="p-1 text-neutral-400 hover:text-neutral-700 rounded-lg hover:bg-neutral-100 cursor-pointer"
+                      aria-label="Cerrar notificaciones"
+                      className="min-h-9 min-w-9 flex items-center justify-center p-1 text-neutral-400 hover:text-neutral-700 rounded-lg hover:bg-neutral-100 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -311,4 +314,5 @@ export function Navbar({ onMenuClick }) {
     </>
   );
 }
+
 

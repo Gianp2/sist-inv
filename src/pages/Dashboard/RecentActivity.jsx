@@ -22,7 +22,7 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
                 key={m.id}
                 className="flex items-center justify-between p-3 rounded-xl bg-white border border-neutral-200 shadow-2xs"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                       isPositive
@@ -41,7 +41,7 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
                     </p>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <p
                     className={`text-xs font-black ${
                       isPositive ? 'text-emerald-600' : 'text-rose-600'
@@ -78,10 +78,10 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
               onClick={() => navigate('/stock')}
               className="w-full text-left flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-neutral-200 hover:border-blue-300 transition-all group"
             >
-              <div className="flex items-center gap-3">
-                {prod.images?.[0] ? <img src={prod.images[0]} alt={prod.name} className="w-10 h-10 rounded-lg object-cover bg-neutral-100" /> : <div className="w-10 h-10 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-500"><Shirt size={18}/></div>}
-                <div>
-                  <p className="text-xs font-bold text-neutral-900 group-hover:text-neutral-950 truncate max-w-[180px]">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                {prod.images?.[0] ? <img src={prod.images[0]} alt={prod.name} className="w-10 h-10 shrink-0 rounded-lg object-cover bg-neutral-100" /> : <div className="w-10 h-10 shrink-0 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-500"><Shirt size={18}/></div>}
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-neutral-900 group-hover:text-neutral-950 truncate">
                     {prod.name}
                   </p>
                   <p className="text-[10px] text-neutral-500 font-medium">
@@ -89,7 +89,7 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <Badge size="sm" variant={prod.stock === 0 ? 'danger' : 'warning'}>
                   {prod.stock === 0 ? 'Agotado' : `${prod.stock} un.`}
                 </Badge>

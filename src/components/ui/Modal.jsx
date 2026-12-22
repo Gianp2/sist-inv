@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { lockPageScroll } from '../../utils/scrollLock';
 
 export function Modal({
   isOpen,
@@ -14,16 +16,28 @@ export function Modal({
   className = '',
 }) {
   const dialogRef = useRef(null);
+  const viewportRef = useRef(null);
   const closeRef = useRef(onClose);
   const titleId = useId();
   closeRef.current = onClose;
   useEffect(() => {
     if (!isOpen) return;
     const previous = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
+    // The iOS keyboard may shrink only the visual viewport, not 100dvh.
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      if (!viewportRef.current || !viewport || viewport.scale > 1.02) return;
+      viewportRef.current.style.setProperty('--dialog-vh', `${viewport.height}px`);
+      viewportRef.current.style.setProperty('--dialog-top', `${viewport.offsetTop}px`);
+    };
+    updateViewport();
+    viewport?.addEventListener('resize', updateViewport);
+    viewport?.addEventListener('scroll', updateViewport);
     const frame = requestAnimationFrame(() => { if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus(); });
     const handleKeyDown = (e) => {
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] !== dialogRef.current) return;
       if (e.key === 'Escape') closeRef.current();
       if (e.key === 'Tab') {
         const focusable = Array.from(dialogRef.current?.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]') || []).filter(el => el.getClientRects().length);
@@ -36,16 +50,18 @@ export function Modal({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       cancelAnimationFrame(frame);
-      document.body.style.overflow = previousOverflow;
+      viewport?.removeEventListener('resize', updateViewport);
+      viewport?.removeEventListener('scroll', updateViewport);
+      unlock();
       document.removeEventListener('keydown', handleKeyDown);
-      if (previous?.isConnected) previous.focus();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+        <div ref={viewportRef} className="modal-viewport fixed inset-0 z-50 flex items-center justify-center">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -68,16 +84,16 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
             className={cn(
-              'card-panel relative w-full bg-white rounded-2xl shadow-2xl border border-neutral-200 my-2 sm:my-8 overflow-hidden z-10 text-neutral-900',
+              'modal-dialog card-panel relative w-full bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden z-10 text-neutral-900 flex flex-col',
               maxWidth,
               className
             )}
           >
             {(title || showClose) && (
-              <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-200">
+              <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-200">
                 <div className="pr-2 min-w-0">
                   {title && (
-                    <h3 id={titleId} className="text-base sm:text-lg font-bold text-neutral-900 truncate">
+                    <h3 id={titleId} className="text-base sm:text-lg font-bold text-neutral-900 break-words">
                       {title}
                     </h3>
                   )}
@@ -98,11 +114,12 @@ export function Modal({
                 )}
               </div>
             )}
-            <div className="p-4 sm:p-6 max-h-[calc(85dvh-4rem)] overflow-y-auto overscroll-contain">{children}</div>
+            <div className="modal-body min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain">{children}</div>
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
 

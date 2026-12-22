@@ -45,3 +45,127 @@
   #printable-receipt, #printable-receipt * { visibility: visible; }
   #printable-receipt { position: absolute; left: 0; top: 0; width: 80mm; margin: 0; padding: 8px; background: white; color: black; }
 }
+
+/* Responsive foundations: iOS notch, Safari address bar, rotation and touch. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --header-size: 64px;
+}
+.app-shell, .login-screen { min-height: 100vh; min-height: 100dvh; }
+.app-main { max-width: 100%; }
+.app-header {
+  min-height: calc(var(--header-size) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: max(12px, var(--safe-left));
+  padding-right: max(12px, var(--safe-right));
+}
+.app-content {
+  padding-bottom: max(16px, calc(var(--safe-bottom) + 12px));
+}
+.app-sidebar {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+}
+.app-sidebar nav { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+.header-control { min-width: 44px; min-height: 44px; }
+.modal-viewport {
+  height: 100vh;
+  height: 100dvh;
+  padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left));
+  overscroll-behavior: contain;
+}
+.modal-dialog { max-height: 100%; }
+.modal-body { -webkit-overflow-scrolling: touch; }
+.app-shell .grid > *, .modal-dialog .grid > * { min-width: 0; }
+.app-shell .overflow-x-auto, .modal-dialog .overflow-x-auto {
+  max-width: 100%; min-width: 0; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+}
+.app-shell td, .modal-dialog td { overflow-wrap: anywhere; }
+.ui-button-label { white-space: nowrap; }
+.login-form {
+  padding-top: max(32px, calc(var(--safe-top) + 16px));
+  padding-bottom: max(32px, calc(var(--safe-bottom) + 16px));
+}
+@media (max-width: 1023px) {
+  .notification-panel {
+    top: calc(var(--header-size) + var(--safe-top) + 4px);
+    right: max(8px, var(--safe-right));
+    left: max(8px, var(--safe-left));
+    width: auto;
+    margin-left: auto;
+    max-height: calc(100dvh - var(--header-size) - var(--safe-top) - var(--safe-bottom) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-content {
+    padding-left: max(16px, var(--safe-left));
+    padding-right: max(16px, var(--safe-right));
+  }
+  .login-form {
+    padding-left: max(24px, var(--safe-left));
+    padding-right: max(24px, var(--safe-right));
+  }
+}
+@media (max-width: 639px) {
+  /* Avoid automatic zoom on focused fields in Safari without disabling pinch zoom. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+  select, textarea { font-size: 16px !important; max-width: 100%; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]), select { min-height: 44px; }
+  .ui-button { min-height: 44px; height: auto; padding-block: 9px; }
+  .ui-button-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; text-align: center; }
+  .app-content { padding-top: 12px; }
+  .app-content h1, .app-content h2, .app-content h3, .modal-dialog h3 { overflow-wrap: anywhere; }
+  .app-content .tabular-nums, .modal-dialog .tabular-nums { overflow-wrap: anywhere; }
+  .modal-viewport { align-items: flex-end; padding: max(6px, var(--safe-top)) 0 0; }
+  .modal-dialog { width: 100%; max-width: 100%; border-radius: 20px 20px 0 0; border-bottom: 0; }
+  .modal-body { padding-bottom: max(18px, calc(var(--safe-bottom) + 12px)); padding-left: max(16px, var(--safe-left)); padding-right: max(16px, var(--safe-right)); }
+  .modal-dialog > div:first-child { padding-left: max(16px, var(--safe-left)); padding-right: max(16px, var(--safe-right)); }
+}
+@media (max-width: 359px) {
+  .app-content { padding-left: max(10px, var(--safe-left)); padding-right: max(10px, var(--safe-right)); }
+  .app-header { padding-left: max(6px, var(--safe-left)); padding-right: max(6px, var(--safe-right)); }
+  .app-content .card-panel { overflow-wrap: anywhere; }
+}
+
+.modal-viewport { top: var(--dialog-top, 0px); bottom: auto; height: var(--dialog-vh, 100dvh); }
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]), select, textarea { font-size: 16px !important; }
+  .app-shell [title]:is(button), .modal-dialog [title]:is(button) { min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 767px) {
+  /* The exact desktop rows stay editable on mobile, without horizontal scrolling. */
+  .responsive-cards { display: block; width: 100%; min-width: 0; }
+  .responsive-cards thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .responsive-cards tbody { display: grid; gap: 12px; padding: 10px; }
+  .responsive-cards tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 14px;
+    border: 1px solid #e0e6ee;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .responsive-cards td { display: block; padding: 0; min-width: 0; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+  .responsive-cards td[data-label]::before { content: attr(data-label); display: block; color: #64748b; font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+  .responsive-cards td[data-mobile-empty], .responsive-cards td[data-label="Detalle"], .responsive-cards td[data-label="Prenda"], .responsive-cards td[data-label="Correo"], .responsive-cards td[data-label="Teléfono / correo"], .responsive-cards td[data-label="Sugerencia"], .responsive-cards td[data-label="Acciones"] { grid-column: 1 / -1; }
+  .responsive-cards td[data-mobile-empty] { text-align: center; padding: 12px; }
+  .responsive-cards td[data-label="Acciones"] { border-top: 1px solid #e0e6ee; padding-top: 8px; }
+  .responsive-cards td[data-label="Acciones"]::before { display: none; }
+  .responsive-cards td[data-label="Acciones"] button, .responsive-cards td[data-label="Permisos"] button, .responsive-cards td[data-label="Seleccionar"] button { min-height: 44px; min-width: 44px; }
+  .responsive-cards td[data-label="Acciones"] button { border: 1px solid #e0e6ee; display: inline-flex; align-items: center; justify-content: center; }
+  .responsive-cards td[data-label="Nombre"], .responsive-cards td[data-label="Proveedor"] { grid-column: 1 / -1; display: flex; align-items: center; font-size: 14px; }
+  .responsive-cards td[data-label="Nombre"]::before, .responsive-cards td[data-label="Proveedor"]::before, .responsive-cards td[data-label="Prenda"]::before { display: none; }
+  .price-cards td[data-label="Seleccionar"] { position: absolute; right: 8px; top: 8px; }
+  .price-cards td[data-label="Seleccionar"]::before { display: none; }
+  .price-cards td[data-label="Prenda"] { padding-right: 42px; }
+  .price-cards td[data-label="Prenda"] button { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+  .price-cards td[data-label="Prenda"] button + div { flex-wrap: wrap; }
+  .critical-cards td[data-label="Prenda"] { grid-row: 1; font-size: 14px; }
+  .account-cards td[data-label="Detalle"] p { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+}

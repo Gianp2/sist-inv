@@ -359,13 +359,13 @@ export function RegistrarIngresoModal({
             {/* Cart Items List */}
             {cartItems.length > 0 ? (
               <div className="border border-neutral-200 rounded-xl overflow-hidden">
-                <div className="bg-neutral-100 px-3 py-2 text-[11px] font-bold text-neutral-700 uppercase flex justify-between items-center">
+                <div className="bg-neutral-100 px-3 py-2 text-[11px] font-bold text-neutral-700 uppercase flex flex-wrap gap-2 justify-between items-center">
                   <span>Prendas a Vender ({cartItems.length})</span>
                   <span>Total: {formatCurrency(totalSaleAmount)}</span>
                 </div>
                 <div className="divide-y divide-neutral-200 max-h-44 overflow-y-auto bg-white">
                   {cartItems.map((item, idx) => (
-                    <div key={idx} className="p-2.5 flex items-center justify-between text-xs">
+                    <div key={idx} className="p-2.5 flex flex-wrap gap-2 items-center justify-between text-xs">
                       <div>
                         <p className="font-bold text-neutral-900">{item.productName}</p>
                         <p className="text-[11px] text-neutral-500">
@@ -382,7 +382,8 @@ export function RegistrarIngresoModal({
                         <button
                           type="button"
                           onClick={() => handleRemoveFromCart(idx)}
-                          className="p-1 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                          aria-label={`Quitar ${item.productName}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

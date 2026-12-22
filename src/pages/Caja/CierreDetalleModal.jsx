@@ -339,3 +339,4 @@ export function CierreDetalleModal({ isOpen, onClose, shift, allMovements = [], 
     </Modal>
   );
 }
+

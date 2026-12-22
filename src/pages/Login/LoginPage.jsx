@@ -38,7 +38,7 @@ export function LoginPage() {
     try { await resetPassword(email.trim()); } catch (_) {} finally { setRecovering(false); }
   }
   return (
-    <main className="min-h-[100dvh] grid lg:grid-cols-[1fr_1fr] bg-white">
+    <main className="login-screen min-h-[100dvh] grid lg:grid-cols-[1fr_1fr] bg-white">
       <section className="hidden lg:flex relative overflow-hidden bg-[#10223e] text-white flex-col justify-between p-12 xl:p-16">
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,#285ca5_0%,transparent_60%)]" />
         <div className="relative flex items-center gap-3"><div className="p-3 bg-white/10 rounded-xl ring-1 ring-white/15"><Shirt size={26}/></div><span className="font-semibold text-xl">{storeName}</span></div>
@@ -50,7 +50,7 @@ export function LoginPage() {
         </div>
         <p className="relative text-sm text-blue-200">Gestión comercial para indumentaria</p>
       </section>
-      <section className="flex flex-col items-center justify-center px-6 py-10 sm:p-12">
+      <section className="login-form flex flex-col items-center justify-center px-6 py-10 sm:p-12">
         <div className="w-full max-w-[400px]">
           <div className="flex items-center gap-3 mb-10 lg:hidden"><div className="p-3 bg-blue-700 text-white rounded-xl"><Shirt size={24}/></div><div><p className="font-bold">{storeName}</p><p className="text-xs text-neutral-500">Gestión comercial</p></div></div>
           <h2 className="text-3xl font-semibold tracking-tight">Iniciar sesión</h2>

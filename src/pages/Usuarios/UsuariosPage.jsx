@@ -244,29 +244,29 @@ export function UsuariosPage() {
           <TableSkeleton rows={4} cols={4} />
         ) : (
           <div className="overflow-x-auto mt-3">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50 text-neutral-600 font-bold border-b border-neutral-200">
-                <tr>
-                  <th className="p-3">Nombre</th>
-                  <th className="p-3">Email</th>
-                  <th className="p-3">Rol del Sistema</th>
-                  <th className="p-3 text-center">Permisos</th>
-                  <th className="p-3 text-center">Estado</th>
-                  <th className="p-3 text-right">Acciones</th>
+            <table role="table" className="responsive-cards users-cards w-full text-left text-xs">
+              <thead role="rowgroup" className="bg-neutral-50 text-neutral-600 font-bold border-b border-neutral-200">
+                <tr role="row">
+                  <th role="columnheader" className="p-3">Nombre</th>
+                  <th role="columnheader" className="p-3">Email</th>
+                  <th role="columnheader" className="p-3">Rol del Sistema</th>
+                  <th role="columnheader" className="p-3 text-center">Permisos</th>
+                  <th role="columnheader" className="p-3 text-center">Estado</th>
+                  <th role="columnheader" className="p-3 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody role="rowgroup" className="divide-y divide-neutral-100">
                 {users.map((u, idx) => {
                   const isMasterAdmin = u.role === ROLES.ADMIN;
                   const hasCustom = u.permissions && typeof u.permissions === 'object' && Object.keys(u.permissions).length > 0;
                   return (
-                    <tr
+                    <tr role="row"
                       key={u.id || u.uid ? `${u.id || u.uid}-${idx}` : `usr-${idx}`}
                       className={`hover:bg-neutral-50/80 transition-colors ${
                         isMasterAdmin ? 'bg-amber-50/30' : ''
                       }`}
                     >
-                      <td className="p-3 font-bold text-neutral-900 flex items-center gap-2">
+                      <td role="cell" data-label="Nombre" className="p-3 font-bold text-neutral-900 flex items-center gap-2">
                         <div
                           className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ${
                             isMasterAdmin
@@ -289,10 +289,10 @@ export function UsuariosPage() {
                           )}
                         </div>
                       </td>
-                      <td className="p-3 text-neutral-700 font-mono">
+                      <td role="cell" data-label="Correo" className="p-3 text-neutral-700 font-mono">
                         {u.email}
                       </td>
-                      <td className="p-3">
+                      <td role="cell" data-label="Rol" className="p-3">
                         <Badge
                           size="sm"
                           variant={
@@ -308,7 +308,7 @@ export function UsuariosPage() {
                           {ROLE_LABELS[u.role] || u.role}
                         </Badge>
                       </td>
-                      <td className="p-3 text-center">
+                      <td role="cell" data-label="Permisos" className="p-3 text-center">
                         {isMasterAdmin ? (
                           <Badge size="xs" variant="danger" className="gap-1">
                             <Crown className="w-3 h-3" /> Total
@@ -337,12 +337,12 @@ export function UsuariosPage() {
                           </button>
                         )}
                       </td>
-                      <td className="p-3 text-center">
+                      <td role="cell" data-label="Estado" className="p-3 text-center">
                         <Badge size="xs" variant={u.active !== false ? 'success' : 'neutral'}>
                           {u.active !== false ? 'Activo' : 'Inactivo'}
                         </Badge>
                       </td>
-                      <td className="p-3 text-right">
+                      <td role="cell" data-label="Acciones" className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleOpenPermissionsModal(u)}
@@ -529,3 +529,4 @@ export function UsuariosPage() {
     </div>
   );
 }
+

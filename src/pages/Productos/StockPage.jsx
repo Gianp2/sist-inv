@@ -103,13 +103,13 @@ export function StockPage() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
           {/* Quick Filter Tabs */}
-          <div className="card-panel flex items-center justify-center gap-1.5 p-1 rounded-xl bg-white border border-neutral-200 shadow-2xs w-full sm:w-auto overflow-x-auto">
+          <div className="card-panel flex items-center justify-start sm:justify-center gap-1.5 p-1 rounded-xl bg-white border border-neutral-200 shadow-2xs w-full sm:w-auto overflow-x-auto">
             <button
               onClick={() => {
                 setFilterType('ALL');
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`shrink-0 min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filterType === 'ALL'
                   ? 'bg-neutral-900 text-white shadow-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
@@ -122,7 +122,7 @@ export function StockPage() {
                 setFilterType('LOW');
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`shrink-0 min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filterType === 'LOW'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-neutral-600 hover:text-amber-700'
@@ -135,7 +135,7 @@ export function StockPage() {
                 setFilterType('OUT');
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`shrink-0 min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filterType === 'OUT'
                   ? 'bg-rose-600 text-white shadow-xs'
                   : 'text-neutral-600 hover:text-rose-700'
@@ -403,3 +403,4 @@ export function StockPage() {
     </div>
   );
 }
+

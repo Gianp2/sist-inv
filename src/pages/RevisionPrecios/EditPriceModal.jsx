@@ -87,7 +87,7 @@ export function EditPriceModal({ isOpen, onClose, product, onSave }) {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Current State Summary */}
-        <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 grid grid-cols-3 gap-2 text-center">
+        <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 grid grid-cols-1 min-[400px]:grid-cols-3 gap-2 text-center">
           <div>
             <span className="text-[10px] uppercase font-bold text-neutral-400 block">Costo</span>
             <span className="text-xs font-black text-neutral-800">
@@ -110,8 +110,8 @@ export function EditPriceModal({ isOpen, onClose, product, onSave }) {
 
         {/* Suggested Price Shortcut */}
         {suggestion.canCalculate && suggestion.suggestedPrice && (
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
               <Lightbulb className="w-4 h-4 text-amber-600 shrink-0" />
               <div>
                 <p className="text-xs font-bold text-amber-950">
@@ -261,3 +261,4 @@ export function EditPriceModal({ isOpen, onClose, product, onSave }) {
     </Modal>
   );
 }
+

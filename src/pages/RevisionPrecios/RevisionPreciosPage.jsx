@@ -337,7 +337,7 @@ export default function RevisionPreciosPage() {
       </div>
 
       {/* KPI SUMMARY CARDS */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
         <button
           type="button"
           onClick={() => setActiveFilter('STAGNANT')}
@@ -599,34 +599,34 @@ export default function RevisionPreciosPage() {
 
         {/* Responsive Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-neutral-100/70 text-neutral-600 font-bold border-b border-neutral-200">
-              <tr>
-                <th className="p-3 w-10 text-center">#</th>
-                <th className="p-3">Prenda</th>
-                <th className="p-3">Ingreso & Antigüedad</th>
-                <th className="p-3">Última Venta</th>
-                <th className="p-3 text-right">Costo</th>
-                <th className="p-3 text-right">Precio Actual</th>
-                <th className="p-3 text-right">Margen Actual</th>
-                <th className="p-3">Sugerencia & Estado</th>
-                <th className="p-3 text-right">Acciones</th>
+          <table role="table" className="responsive-cards price-cards w-full text-left text-xs border-collapse">
+            <thead role="rowgroup" className="bg-neutral-100/70 text-neutral-600 font-bold border-b border-neutral-200">
+              <tr role="row">
+                <th role="columnheader" className="p-3 w-10 text-center">#</th>
+                <th role="columnheader" className="p-3">Prenda</th>
+                <th role="columnheader" className="p-3">Ingreso & Antigüedad</th>
+                <th role="columnheader" className="p-3">Última Venta</th>
+                <th role="columnheader" className="p-3 text-right">Costo</th>
+                <th role="columnheader" className="p-3 text-right">Precio Actual</th>
+                <th role="columnheader" className="p-3 text-right">Margen Actual</th>
+                <th role="columnheader" className="p-3">Sugerencia & Estado</th>
+                <th role="columnheader" className="p-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody role="rowgroup" className="divide-y divide-neutral-100">
               {filteredProducts.map((p, idx) => {
                 const isSelected = selectedIds.has(p.id);
                 const isStagnant = p.aging.isStagnant;
 
                 return (
-                  <tr
+                  <tr role="row"
                     key={p.id ? `${p.id}-${idx}` : `rev-${idx}`}
                     className={`hover:bg-neutral-50/80 transition-colors ${
                       isSelected ? 'bg-amber-50/40' : isStagnant ? 'bg-rose-50/20' : ''
                     }`}
                   >
                     {/* Checkbox */}
-                    <td className="p-3 text-center">
+                    <td role="cell" data-label="Seleccionar" className="p-3 text-center">
                       <button
                         type="button"
                         onClick={() => handleToggleSelect(p.id)}
@@ -641,7 +641,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Product Basic Info */}
-                    <td className="p-3">
+                    <td role="cell" data-label="Prenda" className="p-3">
                       <div className="flex items-center gap-2.5">
                         {p.images?.[0] ? (
                           <img
@@ -674,7 +674,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Stock Entry & Aging */}
-                    <td className="p-3">
+                    <td role="cell" data-label="Antigüedad" className="p-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5">
                           <span
@@ -694,7 +694,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Last Sale */}
-                    <td className="p-3">
+                    <td role="cell" data-label="Última venta" className="p-3">
                       <div className="space-y-0.5">
                         <span className="font-bold text-neutral-800 block text-xs">
                           {p.saleInfo.hasSales ? p.saleInfo.formatted : 'Sin ventas'}
@@ -706,7 +706,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Unit Cost */}
-                    <td className="p-3 text-right">
+                    <td role="cell" data-label="Costo" className="p-3 text-right">
                       {!canViewCosts ? (
                         <span className="text-[11px] text-neutral-400 italic">Restringido</span>
                       ) : p.hasCost ? (
@@ -728,7 +728,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Sale Price */}
-                    <td className="p-3 text-right">
+                    <td role="cell" data-label="Precio actual" className="p-3 text-right">
                       {p.hasPrice ? (
                         <div>
                           <span className="font-black text-neutral-900 text-sm block">
@@ -746,7 +746,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Profitability Margin */}
-                    <td className="p-3 text-right">
+                    <td role="cell" data-label="Margen" className="p-3 text-right">
                       {!canViewCosts ? (
                         <span className="text-[11px] text-neutral-400 italic">Restringido</span>
                       ) : p.profit.isValid ? (
@@ -772,7 +772,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Suggestion & Status */}
-                    <td className="p-3">
+                    <td role="cell" data-label="Sugerencia" className="p-3">
                       <div className="space-y-1">
                         <button
                           type="button"
@@ -809,7 +809,7 @@ export default function RevisionPreciosPage() {
                     </td>
 
                     {/* Actions */}
-                    <td className="p-3 text-right">
+                    <td role="cell" data-label="Acciones" className="p-3 text-right">
                       <div className="flex items-center justify-end gap-1">
                         {/* View Details */}
                         <button
@@ -859,8 +859,8 @@ export default function RevisionPreciosPage() {
               })}
 
               {filteredProducts.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="p-8 text-center text-xs text-neutral-500">
+                <tr role="row">
+                  <td role="cell" data-mobile-empty="true" colSpan={9} className="p-8 text-center text-xs text-neutral-500">
                     No se encontraron prendas con los filtros aplicados.
                   </td>
                 </tr>
@@ -918,3 +918,4 @@ export default function RevisionPreciosPage() {
     </div>
   );
 }
+

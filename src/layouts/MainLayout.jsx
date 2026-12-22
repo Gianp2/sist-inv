@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { CashProvider, useCashRegister } from '../context/CashContext';
 import { toastAlert } from '../components/ui/Toast';
 import { cn } from '../utils/cn';
+import { lockPageScroll } from '../utils/scrollLock';
 
 export function MainLayout() { return <CashProvider><LayoutContent /></CashProvider>; }
 
@@ -39,19 +40,8 @@ function LayoutContent() {
     }
   }, [user, isOwner, isCashOpen, navigate]);
 
-  // Lock body scroll when mobile hamburger menu is open
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
-      
-    } else {
-      document.body.style.overflow = '';
-      
-    }
-    return () => {
-      document.body.style.overflow = '';
-      
-    };
+    if (mobileOpen) return lockPageScroll();
   }, [mobileOpen]);
 
   return (
@@ -67,12 +57,12 @@ function LayoutContent() {
       {/* Main Content Area */}
       <div
         className={cn(
-          'flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out',
+          'app-main flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out',
           isCollapsed ? 'lg:pl-20' : 'lg:pl-64'
         )}
       >
         <Navbar onMenuClick={() => setMobileOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <main className="app-content flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
           <Outlet />
         </main>
       </div>

@@ -203,8 +203,8 @@ export function BatchPriceUpdateModal({
             </span>
           </div>
 
-          <div className="border border-neutral-200 rounded-xl overflow-hidden max-h-72 overflow-y-auto">
-            <table className="w-full text-left text-xs">
+          <div className="border border-neutral-200 rounded-xl overflow-x-auto max-h-72 overflow-y-auto" role="region" aria-label="Tabla de detalles; desplazamiento horizontal" tabIndex={0}>
+              <table className="w-full text-left text-xs">
               <thead className="bg-neutral-100 text-neutral-700 font-bold sticky top-0 border-b border-neutral-200 z-10">
                 <tr>
                   <th className="p-2.5">Prenda</th>
@@ -310,3 +310,4 @@ export function BatchPriceUpdateModal({
     </Modal>
   );
 }
+

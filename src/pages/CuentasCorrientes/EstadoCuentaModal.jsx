@@ -125,7 +125,7 @@ export function EstadoCuentaModal({
         </div>
 
         {/* Financial Summary Badges */}
-        <div className="grid grid-cols-3 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
           <div className="p-3 rounded-xl bg-white border border-neutral-200">
             <span className="text-neutral-500 font-medium">Total Compras Crédito</span>
             <p className="text-base font-black text-neutral-900 mt-0.5">
@@ -158,30 +158,30 @@ export function EstadoCuentaModal({
           </div>
 
           <div className="max-h-64 overflow-y-auto border border-neutral-200 rounded-xl bg-white">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50 text-neutral-600 font-semibold border-b border-neutral-200 sticky top-0">
-                <tr>
-                  <th className="p-2.5">Fecha</th>
-                  <th className="p-2.5">Tipo</th>
-                  <th className="p-2.5">Detalle / Obs</th>
-                  <th className="p-2.5">Medio</th>
-                  <th className="p-2.5 text-right">Importe</th>
+            <table role="table" className="responsive-cards account-cards w-full text-left text-xs">
+              <thead role="rowgroup" className="bg-neutral-50 text-neutral-600 font-semibold border-b border-neutral-200 sticky top-0">
+                <tr role="row">
+                  <th role="columnheader" className="p-2.5">Fecha</th>
+                  <th role="columnheader" className="p-2.5">Tipo</th>
+                  <th role="columnheader" className="p-2.5">Detalle / Obs</th>
+                  <th role="columnheader" className="p-2.5">Medio</th>
+                  <th role="columnheader" className="p-2.5 text-right">Importe</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody role="rowgroup" className="divide-y divide-neutral-100">
                 {customerMovements.map((m, idx) => {
                   const isPayment = m.type === 'PAGO' || m.type === 'ENTREGA';
                   return (
-                    <tr key={m.id || idx} className="hover:bg-neutral-50/50">
-                      <td className="p-2.5 font-mono text-neutral-500 whitespace-nowrap">
+                    <tr role="row" key={m.id || idx} className="hover:bg-neutral-50/50">
+                      <td role="cell" data-label="Fecha" className="p-2.5 font-mono text-neutral-500 whitespace-nowrap">
                         {formatDate(m.date, 'short')}
                       </td>
-                      <td className="p-2.5 font-bold">
+                      <td role="cell" data-label="Tipo" className="p-2.5 font-bold">
                         <Badge size="xs" variant={isPayment ? 'success' : 'danger'}>
                           {isPayment ? 'PAGO / ENTREGA' : 'VENTA A CRÉDITO'}
                         </Badge>
                       </td>
-                      <td className="p-2.5 text-neutral-700">
+                      <td role="cell" data-label="Detalle" className="p-2.5 text-neutral-700">
                         <p className="font-medium">{m.notes || (isPayment ? 'Entrega de dinero' : 'Venta a Cuenta Corriente')}</p>
                         {m.itemsSummary && (
                           <p className="text-[11px] text-neutral-400 truncate max-w-xs">
@@ -189,10 +189,10 @@ export function EstadoCuentaModal({
                           </p>
                         )}
                       </td>
-                      <td className="p-2.5 text-neutral-500 whitespace-nowrap">
+                      <td role="cell" data-label="Medio" className="p-2.5 text-neutral-500 whitespace-nowrap">
                         {m.paymentMethod || (isPayment ? 'Efectivo' : 'Cta. Cte.')}
                       </td>
-                      <td
+                      <td role="cell" data-label="Importe"
                         className={`p-2.5 text-right font-black whitespace-nowrap ${
                           isPayment ? 'text-emerald-600' : 'text-rose-600'
                         }`}
@@ -204,8 +204,8 @@ export function EstadoCuentaModal({
                   );
                 })}
                 {customerMovements.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="p-6 text-center text-neutral-400 text-xs">
+                  <tr role="row">
+                    <td role="cell" data-mobile-empty="true" colSpan={5} className="p-6 text-center text-neutral-400 text-xs">
                       No hay compras a crédito ni pagos registrados para este cliente
                     </td>
                   </tr>
@@ -263,3 +263,4 @@ export function EstadoCuentaModal({
     </Modal>
   );
 }
+

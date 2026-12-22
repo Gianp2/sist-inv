@@ -700,28 +700,28 @@ export function ReportesPage() {
 
           {/* Movements Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-neutral-600">
-              <thead className="bg-neutral-50 text-[11px] font-bold text-neutral-700 uppercase tracking-wider border-b border-neutral-200">
-                <tr>
-                  <th className="p-3.5">Fecha y Hora</th>
-                  <th className="p-3.5">Tipo</th>
-                  <th className="p-3.5">Categoría</th>
-                  <th className="p-3.5">Detalle / Concepto</th>
-                  <th className="p-3.5">Medio de Pago</th>
-                  <th className="p-3.5">Usuario</th>
-                  <th className="p-3.5 text-right">Monto</th>
+            <table role="table" className="responsive-cards report-cards w-full text-left text-xs text-neutral-600">
+              <thead role="rowgroup" className="bg-neutral-50 text-[11px] font-bold text-neutral-700 uppercase tracking-wider border-b border-neutral-200">
+                <tr role="row">
+                  <th role="columnheader" className="p-3.5">Fecha y Hora</th>
+                  <th role="columnheader" className="p-3.5">Tipo</th>
+                  <th role="columnheader" className="p-3.5">Categoría</th>
+                  <th role="columnheader" className="p-3.5">Detalle / Concepto</th>
+                  <th role="columnheader" className="p-3.5">Medio de Pago</th>
+                  <th role="columnheader" className="p-3.5">Usuario</th>
+                  <th role="columnheader" className="p-3.5 text-right">Monto</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-neutral-200">
                 {displayedCashMovements.length > 0 ? (
                   displayedCashMovements.map((m) => {
                     const isIncome = ['INGRESO', 'VENTA', 'APERTURA_CAJA'].includes((m.type || '').toUpperCase());
                     return (
-                      <tr key={m.id} className="hover:bg-neutral-50/80 transition-colors">
-                        <td className="p-3.5 text-neutral-900 font-medium whitespace-nowrap">
+                      <tr role="row" key={m.id} className="hover:bg-neutral-50/80 transition-colors">
+                        <td role="cell" data-label="Fecha" className="p-3.5 text-neutral-900 font-medium whitespace-nowrap">
                           {formatDate(m.date, 'full')}
                         </td>
-                        <td className="p-3.5">
+                        <td role="cell" data-label="Tipo" className="p-3.5">
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
                               isIncome
@@ -737,15 +737,15 @@ export function ReportesPage() {
                             {m.type}
                           </span>
                         </td>
-                        <td className="p-3.5">{m.category || (isIncome ? 'Venta Mostrador' : 'Gasto')}</td>
-                        <td className="p-3.5 text-neutral-900 font-medium">{m.description || '-'}</td>
-                        <td className="p-3.5">
+                        <td role="cell" data-label="Categoría" className="p-3.5">{m.category || (isIncome ? 'Venta Mostrador' : 'Gasto')}</td>
+                        <td role="cell" data-label="Detalle" className="p-3.5 text-neutral-900 font-medium">{m.description || '-'}</td>
+                        <td role="cell" data-label="Medio de pago" className="p-3.5">
                           <span className="px-2 py-0.5 rounded bg-neutral-100 text-neutral-800 text-[10px] font-semibold">
                             {m.paymentMethod || 'Efectivo'}
                           </span>
                         </td>
-                        <td className="p-3.5 text-neutral-500">{m.user || '-'}</td>
-                        <td
+                        <td role="cell" data-label="Usuario" className="p-3.5 text-neutral-500">{m.user || '-'}</td>
+                        <td role="cell" data-label="Monto"
                           className={`p-3.5 text-right font-black text-sm whitespace-nowrap ${
                             isIncome ? 'text-emerald-600' : 'text-rose-600'
                           }`}
@@ -756,8 +756,8 @@ export function ReportesPage() {
                     );
                   })
                 ) : (
-                  <tr>
-                    <td colSpan={7} className="p-8 text-center text-xs text-neutral-400">
+                  <tr role="row">
+                    <td role="cell" data-mobile-empty="true" colSpan={7} className="p-8 text-center text-xs text-neutral-400">
                       No se encontraron movimientos para los filtros seleccionados
                     </td>
                   </tr>
@@ -806,35 +806,35 @@ export function ReportesPage() {
 
           {/* Critical Products Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-neutral-600">
-              <thead className="bg-neutral-50 text-[11px] font-bold text-neutral-700 uppercase tracking-wider border-b border-neutral-200">
-                <tr>
-                  <th className="p-3.5">SKU / Código</th>
-                  <th className="p-3.5">Prenda / Artículo</th>
-                  <th className="p-3.5">Categoría / Marca</th>
-                  <th className="p-3.5">Talles Afectados</th>
-                  <th className="p-3.5 text-center">Stock Actual</th>
-                  <th className="p-3.5 text-center">Stock Mín.</th>
-                  <th className="p-3.5 text-center">Estado</th>
-                  <th className="p-3.5 text-center">Faltante</th>
-                  <th className="p-3.5 text-right">Inversión Reposición</th>
+            <table role="table" className="responsive-cards critical-cards w-full text-left text-xs text-neutral-600">
+              <thead role="rowgroup" className="bg-neutral-50 text-[11px] font-bold text-neutral-700 uppercase tracking-wider border-b border-neutral-200">
+                <tr role="row">
+                  <th role="columnheader" className="p-3.5">SKU / Código</th>
+                  <th role="columnheader" className="p-3.5">Prenda / Artículo</th>
+                  <th role="columnheader" className="p-3.5">Categoría / Marca</th>
+                  <th role="columnheader" className="p-3.5">Talles Afectados</th>
+                  <th role="columnheader" className="p-3.5 text-center">Stock Actual</th>
+                  <th role="columnheader" className="p-3.5 text-center">Stock Mín.</th>
+                  <th role="columnheader" className="p-3.5 text-center">Estado</th>
+                  <th role="columnheader" className="p-3.5 text-center">Faltante</th>
+                  <th role="columnheader" className="p-3.5 text-right">Inversión Reposición</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-neutral-200">
                 {displayedCriticalProducts.length > 0 ? (
                   displayedCriticalProducts.map((p) => (
-                    <tr key={p.id} className="hover:bg-neutral-50/80 transition-colors">
-                      <td className="p-3.5 font-mono text-[11px] text-neutral-500 font-bold">{p.sku || '-'}</td>
-                      <td className="p-3.5">
+                    <tr role="row" key={p.id} className="hover:bg-neutral-50/80 transition-colors">
+                      <td role="cell" data-label="SKU" className="p-3.5 font-mono text-[11px] text-neutral-500 font-bold">{p.sku || '-'}</td>
+                      <td role="cell" data-label="Prenda" className="p-3.5">
                         <span className="font-bold text-neutral-900 block">{p.name}</span>
                         {p.barcode && <span className="text-[10px] text-neutral-400">CB: {p.barcode}</span>}
                       </td>
-                      <td className="p-3.5">
+                      <td role="cell" data-label="Categoría / marca" className="p-3.5">
                         <span className="text-neutral-900 font-medium">{p.categoryName || '-'}</span>
                         {p.brandName && <span className="text-[11px] text-neutral-400 block">{p.brandName}</span>}
                       </td>
-                      <td className="p-3.5 text-[11px] text-neutral-600 font-medium">{p.criticalVariants}</td>
-                      <td className="p-3.5 text-center">
+                      <td role="cell" data-label="Talles afectados" className="p-3.5 text-[11px] text-neutral-600 font-medium">{p.criticalVariants}</td>
+                      <td role="cell" data-label="Stock actual" className="p-3.5 text-center">
                         <span
                           className={`font-black text-sm ${
                             p.currentStock === 0 ? 'text-rose-600' : 'text-amber-600'
@@ -843,8 +843,8 @@ export function ReportesPage() {
                           {p.currentStock}
                         </span>
                       </td>
-                      <td className="p-3.5 text-center font-semibold text-neutral-500">{p.stockMin}</td>
-                      <td className="p-3.5 text-center">
+                      <td role="cell" data-label="Stock mínimo" className="p-3.5 text-center font-semibold text-neutral-500">{p.stockMin}</td>
+                      <td role="cell" data-label="Estado" className="p-3.5 text-center">
                         <span
                           className={`inline-block px-2 py-0.5 rounded text-[10px] font-black ${
                             p.currentStock === 0
@@ -855,15 +855,15 @@ export function ReportesPage() {
                           {p.currentStock === 0 ? 'AGOTADO' : 'BAJO STOCK'}
                         </span>
                       </td>
-                      <td className="p-3.5 text-center font-bold text-neutral-800">{p.deficit} u.</td>
-                      <td className="p-3.5 text-right font-black text-neutral-900">
+                      <td role="cell" data-label="Faltante" className="p-3.5 text-center font-bold text-neutral-800">{p.deficit} u.</td>
+                      <td role="cell" data-label="Inversión" className="p-3.5 text-right font-black text-neutral-900">
                         {formatCurrency(p.restockCost)}
                       </td>
                     </tr>
                   ))
                 ) : (
-                  <tr>
-                    <td colSpan={9} className="p-8 text-center text-xs text-neutral-400">
+                  <tr role="row">
+                    <td role="cell" data-mobile-empty="true" colSpan={9} className="p-8 text-center text-xs text-neutral-400">
                       ¡Excelente! No hay prendas en estado de stock crítico
                     </td>
                   </tr>
@@ -876,3 +876,4 @@ export function ReportesPage() {
     </div>
   );
 }
+

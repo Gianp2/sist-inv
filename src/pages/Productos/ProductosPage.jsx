@@ -320,10 +320,10 @@ export function ProductosPage() {
                   })()}
 
                   {/* Card Actions */}
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-neutral-100">
                     <button
                       onClick={() => setViewingProduct(p)}
-                      className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer"
+                      className="min-h-[44px] flex flex-1 items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer"
                     >
                       <Eye className="w-4 h-4" />
                       <span>Ver</span>
@@ -331,7 +331,7 @@ export function ProductosPage() {
                     {can('products.edit') && (
                       <button
                         onClick={() => handleOpenEdit(p)}
-                        className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer"
+                        className="min-h-[44px] flex flex-1 items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer"
                       >
                         <Edit2 className="w-4 h-4" />
                         <span>Editar</span>
@@ -340,7 +340,7 @@ export function ProductosPage() {
                     {can('products.delete') && (
                       <button
                         onClick={() => setDeletingId(p.id)}
-                        className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
+                        className="min-h-[44px] flex flex-1 items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                         <span>Eliminar</span>
@@ -647,3 +647,4 @@ export function ProductosPage() {
     </div>
   );
 }
+

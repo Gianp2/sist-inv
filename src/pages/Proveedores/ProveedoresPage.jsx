@@ -100,35 +100,35 @@ export function ProveedoresPage() {
           <TableSkeleton rows={4} cols={4} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-white text-neutral-800 font-bold border-b border-neutral-200">
-                <tr>
-                  <th className="p-3">Razón Social / Empresa</th>
-                  <th className="p-3">Contacto</th>
-                  <th className="p-3">CUIT / RUT</th>
-                  <th className="p-3">Teléfono / Email</th>
+            <table role="table" className="responsive-cards supplier-cards w-full text-left text-xs">
+              <thead role="rowgroup" className="bg-white text-neutral-800 font-bold border-b border-neutral-200">
+                <tr role="row">
+                  <th role="columnheader" className="p-3">Razón Social / Empresa</th>
+                  <th role="columnheader" className="p-3">Contacto</th>
+                  <th role="columnheader" className="p-3">CUIT / RUT</th>
+                  <th role="columnheader" className="p-3">Teléfono / Email</th>
                   {(can('suppliers.edit') || can('suppliers.delete')) && (
-                    <th className="p-3 text-right">Acciones</th>
+                    <th role="columnheader" className="p-3 text-right">Acciones</th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-neutral-200">
                 {filtered.map((s, idx) => (
-                  <tr key={s.id ? `${s.id}-${idx}` : `sup-${idx}`} className="hover:bg-neutral-50/80 transition-colors">
-                    <td className="p-3 font-bold text-neutral-900 flex items-center gap-2">
+                  <tr role="row" key={s.id ? `${s.id}-${idx}` : `sup-${idx}`} className="hover:bg-neutral-50/80 transition-colors">
+                    <td role="cell" data-label="Proveedor" className="p-3 font-bold text-neutral-900 flex items-center gap-2">
                       <Truck className="w-4 h-4 text-neutral-400" />
                       {s.name}
                     </td>
-                    <td className="p-3 font-medium text-neutral-800">
+                    <td role="cell" data-label="Contacto" className="p-3 font-medium text-neutral-800">
                       {s.contactName || '-'}
                     </td>
-                    <td className="p-3 font-mono text-neutral-700">{s.cuit || '-'}</td>
-                    <td className="p-3">
+                    <td role="cell" data-label="CUIT" className="p-3 font-mono text-neutral-700">{s.cuit || '-'}</td>
+                    <td role="cell" data-label="Teléfono / correo" className="p-3">
                       <p className="text-neutral-900 font-medium">{s.phone || '-'}</p>
                       <p className="text-[10px] text-neutral-500 font-medium">{s.email || ''}</p>
                     </td>
                     {(can('suppliers.edit') || can('suppliers.delete')) && (
-                      <td className="p-3 text-right">
+                      <td role="cell" data-label="Acciones" className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           {can('suppliers.edit') && (
                             <button
@@ -154,8 +154,8 @@ export function ProveedoresPage() {
                   </tr>
                 ))}
                 {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="p-8 text-center text-neutral-400 text-xs">
+                  <tr role="row">
+                    <td role="cell" data-mobile-empty="true" colSpan={5} className="p-8 text-center text-neutral-400 text-xs">
                       No se encontraron proveedores registrados
                     </td>
                   </tr>
@@ -233,3 +233,4 @@ export function ProveedoresPage() {
     </div>
   );
 }
+

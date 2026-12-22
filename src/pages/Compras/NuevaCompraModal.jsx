@@ -148,7 +148,7 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-3 items-end">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
             <Input
               label="Cantidad de Unidades"
               type="number"
@@ -170,6 +170,7 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
               leftIcon={Plus}
               disabled={!selectedProductId}
               onClick={handleAddProductItem}
+              className="col-span-2 sm:col-span-1 w-full"
             >
               Agregar Item
             </Button>
@@ -178,8 +179,8 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
 
         {/* Added Items List */}
         {items.length > 0 && (
-          <div className="border border-neutral-200 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="border border-neutral-200 rounded-xl overflow-x-auto" role="region" aria-label="Tabla de detalles; desplazamiento horizontal" tabIndex={0}>
+              <table className="w-full text-left text-xs">
               <thead className="bg-white text-neutral-800 font-bold border-b border-neutral-200">
                 <tr>
                   <th className="p-2.5">Prenda</th>

@@ -71,7 +71,7 @@ export const Input = React.forwardRef(
       : value;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full min-w-0 space-y-1.5">
         {label && (
           <label
             htmlFor={inputId}
@@ -96,7 +96,7 @@ export const Input = React.forwardRef(
             onInput={handleInputInternal}
             onFocus={handleFocusInternal}
             className={cn(
-              'w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all duration-150',
+              'w-full min-w-0 rounded-lg border bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all duration-150',
               'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
               LeftIcon ? 'pl-9' : 'pl-3.5',
               (RightIcon || (isPassword && showPasswordToggle)) ? 'pr-10' : 'pr-3.5',

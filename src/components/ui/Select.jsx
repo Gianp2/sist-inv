@@ -3,23 +3,25 @@ import { cn } from '../../utils/cn';
 
 export const Select = React.forwardRef(
   ({ label, error, helperText, options = [], className = '', id, children, ...props }, ref) => {
-    const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const generatedId = React.useId();
+    const selectId = id || generatedId;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full min-w-0 space-y-1.5">
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-xs font-bold text-neutral-700 uppercase tracking-wider"
+            className="block text-xs font-medium text-neutral-700"
           >
             {label}
           </label>
         )}
         <select
           id={selectId}
+          aria-invalid={Boolean(error)}
           ref={ref}
           className={cn(
-            'w-full rounded-xl border bg-white px-3.5 py-2 text-sm text-neutral-900 transition-all duration-150 cursor-pointer',
+            'w-full min-w-0 rounded-lg border bg-white px-3.5 py-2 text-sm text-neutral-900 transition-all duration-150 cursor-pointer',
             'focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent',
             error
               ? 'border-rose-500 focus:ring-rose-500'
@@ -51,4 +53,5 @@ export const Select = React.forwardRef(
 );
 
 Select.displayName = 'Select';
+
 

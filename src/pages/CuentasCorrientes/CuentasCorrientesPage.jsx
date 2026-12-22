@@ -115,7 +115,7 @@ export function CuentasCorrientesPage() {
       </div>
 
       {/* KPI Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Total Outstanding Debt */}
         <Card className="p-4 border-rose-200/80 bg-rose-50/40">
           <div className="flex items-center justify-between text-xs text-rose-800 font-bold">
@@ -606,3 +606,4 @@ export function CuentasCorrientesPage() {
     </div>
   );
 }
+

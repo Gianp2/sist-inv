@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -33,40 +33,16 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
   const storeName = /dual/i.test(rawStoreName) ? 'Sistema Inv' : rawStoreName;
   const storeSubtitle = 'Control de Stock & Caja';
 
-  // Mobile background scroll locking logic
   useEffect(() => {
-    if (mobileOpen) {
-      
-      
-
-      // Lock background scroll
-      
-      
-
-      // Handle ESC key to close
-      const handleKeyDown = (e) => {
-        if (e.key === 'Escape') {
-          setMobileOpen(false);
-        }
-      };
-
-      // Handle window resize (auto-unlock if resized to desktop breakpoint)
-      const handleResize = () => {
-        if (window.innerWidth >= 1024) {
-          setMobileOpen(false);
-        }
-      };
-
-      window.addEventListener('keydown', handleKeyDown);
-      window.addEventListener('resize', handleResize);
-
-      return () => {
-        
-        
-        window.removeEventListener('keydown', handleKeyDown);
-        window.removeEventListener('resize', handleResize);
-      };
-    }
+    if (!mobileOpen) return;
+    const handleKeyDown = e => { if (e.key === 'Escape') setMobileOpen(false); };
+    const handleResize = () => { if (window.innerWidth >= 1024) setMobileOpen(false); };
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [mobileOpen, setMobileOpen]);
 
   const navigationSections = [
@@ -127,7 +103,7 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
       <aside
         aria-label="Menú principal de navegación"
         className={cn(
-          'card-panel fixed top-0 bottom-0 left-0 z-50 lg:z-40 flex flex-col bg-white border-r border-neutral-200 shadow-xl lg:shadow-none transition-all duration-300 ease-in-out select-none',
+          'app-sidebar card-panel fixed top-0 bottom-0 left-0 z-50 lg:z-40 flex flex-col bg-white border-r border-neutral-200 shadow-xl lg:shadow-none transition-all duration-300 ease-in-out select-none',
           'w-72 max-w-[85vw]',
           isCollapsed ? 'lg:w-20' : 'lg:w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -218,7 +194,7 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-150 relative group',
+                        'flex items-center gap-3 px-3 min-h-[44px] lg:min-h-0 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-150 relative group',
                         isActive
                           ? 'bg-blue-50 text-blue-800 font-semibold ring-1 ring-inset ring-blue-100'
                           : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900',
@@ -284,7 +260,7 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
               onClick={logout}
               title="Cerrar Sesión"
               className={cn(
-                'p-1.5 text-neutral-400 hover:text-rose-600 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer',
+                'min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 text-neutral-400 hover:text-rose-600 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer',
                 isCollapsed && 'lg:hidden'
               )}
               aria-label="Cerrar Sesión"
