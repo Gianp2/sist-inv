@@ -3,12 +3,14 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/layout/Sidebar';
 import { Navbar } from '../components/layout/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { useCashRegister } from '../context/CashContext';
+import { CashProvider, useCashRegister } from '../context/CashContext';
 import { toastAlert } from '../components/ui/Toast';
 import { cn } from '../utils/cn';
 
-export function MainLayout() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export function MainLayout() { return <CashProvider><LayoutContent /></CashProvider>; }
+
+function LayoutContent() {
+  const [isCollapsed, setIsCollapsed] = useState(() => localStorage.getItem("sistemainv_sidebar") === "collapsed");
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, isOwner } = useAuth();
   const { isCashOpen } = useCashRegister();
@@ -41,23 +43,23 @@ export function MainLayout() {
   useEffect(() => {
     if (mobileOpen) {
       document.body.style.overflow = 'hidden';
-      document.body.style.touchAction = 'none';
+      
     } else {
       document.body.style.overflow = '';
-      document.body.style.touchAction = '';
+      
     }
     return () => {
       document.body.style.overflow = '';
-      document.body.style.touchAction = '';
+      
     };
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-white flex transition-colors duration-200 text-neutral-900">
+    <div className="app-shell min-h-[100dvh] flex transition-colors duration-200 text-neutral-900">
       {/* Sidebar */}
       <Sidebar
         isCollapsed={isCollapsed}
-        toggleSidebar={() => setIsCollapsed(!isCollapsed)}
+        toggleSidebar={() => setIsCollapsed(value => { localStorage.setItem('sistemainv_sidebar', value ? 'expanded' : 'collapsed'); return !value; })}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
       />
@@ -65,15 +67,16 @@ export function MainLayout() {
       {/* Main Content Area */}
       <div
         className={cn(
-          'flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out bg-white',
+          'flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out',
           isCollapsed ? 'lg:pl-20' : 'lg:pl-64'
         )}
       >
         <Navbar onMenuClick={() => setMobileOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto bg-white">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
           <Outlet />
         </main>
       </div>
     </div>
   );
 }
+

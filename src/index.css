@@ -1,75 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  --color-neutral-50: #f6f8fb;
+  --color-neutral-100: #eef2f6;
+  --color-neutral-200: #e0e6ee;
+  --color-neutral-300: #cfd8e4;
+  --color-neutral-400: #8794a6;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #526176;
+  --color-neutral-700: #344358;
+  --color-neutral-800: #203047;
+  --color-neutral-900: #14243c;
+  --color-neutral-950: #0b172a;
+}
+
 @layer base {
-  :root {
-    color-scheme: light;
-    --bg-card: #ffffff;
-    --border-card: #e5e7eb;
-    --text-primary: #171717;
-  }
-
-  html, body {
-    background-color: #ffffff !important;
-    color: #171717 !important;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.02em;
-    color: #171717 !important;
-  }
-
-  p, span, div, label, input, select, textarea, button {
-    color-scheme: light;
-  }
+  :root { color-scheme: light; --bg-card: #fff; --border-card: #e0e6ee; --text-primary: #14243c; }
+  html { background: #f6f8fb; }
+  body { margin: 0; color: #14243c; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1,h2,h3,h4,h5,h6 { font-family: 'Outfit', 'Plus Jakarta Sans', system-ui,sans-serif; letter-spacing: -.025em; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+  button:not(:disabled) { cursor: pointer; }
+  table { font-variant-numeric: tabular-nums; }
+  th { white-space: nowrap; }
 }
-
-/* Explicit card and panel rules for maximum crispness and contrast */
-.card-panel {
-  background-color: #ffffff !important;
-  border: 1px solid #e5e7eb !important;
-  color: #171717 !important;
+.app-shell { background: #f5f7fb; }
+.app-shell main { min-width: 0; }
+.card-panel { background-color: #fff; border-color: #e0e6ee; }
+.app-shell aside { border-top: 0; border-bottom: 0; border-left: 0; }
+.app-shell header.card-panel { background-color: rgba(255,255,255,.94); backdrop-filter: blur(16px); border-top: 0; border-left: 0; border-right: 0; }
+.app-shell [role="dialog"] { box-shadow: 0 20px 70px #14243c22; }
+.app-shell .card-panel:not(aside):not(header) { min-width: 0; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+@media (max-width: 640px) {
+  .app-shell input, .app-shell select, .app-shell textarea { font-size: 16px; }
 }
-
-/* Custom smooth scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.4);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 163, 175, 0.7);
-}
-
-/* Print styles for thermal receipts and invoices */
 @media print {
-  body * {
-    visibility: hidden;
-  }
-  #printable-receipt, #printable-receipt * {
-    visibility: visible;
-  }
-  #printable-receipt {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 80mm;
-    margin: 0;
-    padding: 8px;
-    background: white;
-    color: black;
-  }
+  body * { visibility: hidden; }
+  #printable-receipt, #printable-receipt * { visibility: visible; }
+  #printable-receipt { position: absolute; left: 0; top: 0; width: 80mm; margin: 0; padding: 8px; background: white; color: black; }
 }
-

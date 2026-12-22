@@ -7,8 +7,12 @@ import {
   onAuthStateChanged,
   updateProfile,
   User as FirebaseUser,
+  getAuth,
+  deleteUser,
 } from 'firebase/auth';
-import { auth } from './config';
+import { auth, app, db } from './config';
+import { initializeApp, deleteApp } from 'firebase/app';
+import { doc, getDocFromServer, setDoc } from 'firebase/firestore';
 import { COLLECTIONS } from '../../constants/collections';
 import { ROLES } from '../../constants/roles';
 import { getDocument, setDocument, updateDocument, getCollection, clearAllFirestoreSubscriptions } from './firestore';
@@ -110,227 +114,60 @@ export const getExistingAdmin = async (): Promise<UserSession | null> => {
 /**
  * Sign in with email and password (with automatic Firestore fallback)
  */
-export const loginWithEmail = async (email: string, password: string): Promise<UserSession> => {
-  const normalizedEmail = email.trim().toLowerCase();
-
-  try {
-    // 1. Try standard Firebase Auth
-    const userCredential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-    const user = userCredential.user;
-
-    const isAdminAccount = normalizedEmail === 'admin@sistema.com' || user.uid === 'zvKPMDfIe0ZfwdikFBmhYCyq7w42';
-    const isVendedorAccount = normalizedEmail === 'vendedor@sistema.com' || user.uid === 'Y6zcr0uVafRbKFDkNG9RSOJeV9f1';
-
-    // Fetch user profile & role from Firestore
-    let userDoc = await getDocument<UserSession>(COLLECTIONS.USERS, user.uid);
-    if (!userDoc) {
-      const existingAdmin = await getExistingAdmin();
-      const assignedRole = isAdminAccount ? ROLES.ADMIN : (isVendedorAccount ? ROLES.EMPLEADO : (existingAdmin ? ROLES.EMPLEADO : ROLES.ADMIN));
-
-      userDoc = {
-        uid: user.uid,
-        id: user.uid,
-        email: normalizedEmail,
-        displayName: isAdminAccount ? 'Administrador' : (isVendedorAccount ? 'Vendedor' : (user.displayName || normalizedEmail.split('@')[0])),
-        role: assignedRole,
-        active: true,
-        photoURL: user.photoURL || '',
-        createdAt: new Date().toISOString(),
-      };
-      await setDocument(COLLECTIONS.USERS, user.uid, userDoc);
-    } else {
-      if (isAdminAccount && userDoc.role !== ROLES.ADMIN) {
-        userDoc.role = ROLES.ADMIN;
-        await setDocument(COLLECTIONS.USERS, user.uid, { ...userDoc, role: ROLES.ADMIN });
-      }
-      if (isVendedorAccount && !userDoc.role) {
-        userDoc.role = ROLES.EMPLEADO;
-        await setDocument(COLLECTIONS.USERS, user.uid, { ...userDoc, role: ROLES.EMPLEADO });
-      }
-    }
-
-    // Check active status immediately
-    if (userDoc.active === false) {
-      await signOut(auth);
-      throw new Error('Esta cuenta de usuario ha sido desactivada por el Administrador.');
-    }
-
-    const fullUser: UserSession = {
-      ...userDoc,
-      uid: user.uid,
-      id: user.uid,
-      email: normalizedEmail,
-      displayName: userDoc.displayName || user.displayName || normalizedEmail.split('@')[0],
-      role: userDoc.role || (isAdminAccount ? ROLES.ADMIN : ROLES.EMPLEADO),
-      active: true,
+async function resolveProfile(user: FirebaseUser): Promise<UserSession> {
+  const ref = doc(db, COLLECTIONS.USERS, user.uid);
+  const snapshot = await getDocFromServer(ref);
+  let profile = snapshot.data();
+  if (!profile) {
+    // Only the existing administrator identity can bootstrap an admin profile.
+    const isAdmin = user.uid === DEFAULT_ADMIN_SESSION.uid;
+    profile = {
+      uid: user.uid, email: user.email || '', displayName: user.displayName || user.email?.split('@')[0] || 'Usuario',
+      role: isAdmin ? ROLES.ADMIN : ROLES.EMPLEADO, active: true, createdAt: new Date().toISOString(),
     };
-    setStoredSession(fullUser);
-    return fullUser;
+    await setDoc(ref, profile);
+  }
+  if (profile.active !== true) throw new Error('Esta cuenta no está activa. Contactá a la administración.');
+  return { ...profile, uid: user.uid, id: user.uid, email: user.email || '', displayName: profile.displayName || user.displayName || 'Usuario', role: profile.role || ROLES.EMPLEADO, active: true };
+}
+
+export const loginWithEmail = async (email: string, password: string): Promise<UserSession> => {
+  try {
+    const credential = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    const profile = await resolveProfile(credential.user);
+    setStoredSession(profile);
+    return profile;
   } catch (error: any) {
-    console.warn('Firebase Auth attempt:', error?.code || error?.message);
-
-    // Predefined Firebase credential fallback support
-    if (normalizedEmail === 'admin@sistema.com' && password === 'sistema2002') {
-      const adminSession: UserSession = {
-        uid: 'zvKPMDfIe0ZfwdikFBmhYCyq7w42',
-        id: 'zvKPMDfIe0ZfwdikFBmhYCyq7w42',
-        email: 'admin@sistema.com',
-        displayName: 'Dueña / Administradora',
-        role: ROLES.ADMIN,
-        active: true,
-        createdAt: '2025-01-01T00:00:00.000Z',
-      };
-      try {
-        await setDocument(COLLECTIONS.USERS, adminSession.uid, adminSession);
-      } catch (e) {}
-      setStoredSession(adminSession);
-      return adminSession;
+    if (auth.currentUser) await signOut(auth);
+    setStoredSession(null);
+    if (error?.code === 'auth/invalid-credential' || error?.code === 'auth/wrong-password' || error?.code === 'auth/user-not-found') {
+      throw new Error('El correo o la contraseña no son correctos.');
     }
-
-    if (normalizedEmail === 'vendedor@sistema.com' && password === 'vendedor2026') {
-      const vendedorSession: UserSession = {
-        uid: 'Y6zcr0uVafRbKFDkNG9RSOJeV9f1',
-        id: 'Y6zcr0uVafRbKFDkNG9RSOJeV9f1',
-        email: 'vendedor@sistema.com',
-        displayName: 'Vendedora Mostrador',
-        role: ROLES.EMPLEADO,
-        active: true,
-        createdAt: '2025-01-01T00:00:00.000Z',
-      };
-      try {
-        await setDocument(COLLECTIONS.USERS, vendedorSession.uid, vendedorSession);
-      } catch (e) {}
-      setStoredSession(vendedorSession);
-      return vendedorSession;
-    }
-
-    // If Email/Password auth provider is disabled or operation not allowed in Firebase project:
-    if (
-      error?.code === 'auth/operation-not-allowed' ||
-      error?.code === 'auth/admin-restricted-operation' ||
-      error?.code === 'auth/configuration-not-found' ||
-      error?.message?.includes('operation-not-allowed')
-    ) {
-      console.log('Using Firestore direct authentication fallback...');
-
-      // Find user in Firestore by email
-      const allUsers = await getCollection<UserSession>(COLLECTIONS.USERS);
-      let matchedUser = allUsers.find(
-        (u) => u.email && u.email.trim().toLowerCase() === normalizedEmail
-      );
-
-      if (matchedUser) {
-        if (matchedUser.active === false) {
-          throw new Error('Esta cuenta de usuario ha sido desactivada por el Administrador.');
-        }
-        const sessionUser: UserSession = {
-          uid: matchedUser.uid || matchedUser.id || 'usr_' + Date.now(),
-          id: matchedUser.id || matchedUser.uid,
-          email: matchedUser.email,
-          displayName: matchedUser.displayName || normalizedEmail.split('@')[0],
-          role: matchedUser.role || ROLES.EMPLEADO,
-          active: true,
-        };
-        setStoredSession(sessionUser);
-        return sessionUser;
-      }
-
-      // If user doesn't exist yet in Firestore, register them automatically
-      const existingAdmin = allUsers.find((u) => u.role === ROLES.ADMIN && u.active !== false);
-      const assignedRole = existingAdmin ? ROLES.EMPLEADO : ROLES.ADMIN;
-
-      const newUid = `usr_${normalizedEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-      const newUserDoc: UserSession = {
-        uid: newUid,
-        email: normalizedEmail,
-        displayName: normalizedEmail.split('@')[0],
-        role: assignedRole,
-        active: true,
-        createdAt: new Date().toISOString(),
-      };
-
-      await setDocument(COLLECTIONS.USERS, newUid, newUserDoc);
-      setStoredSession(newUserDoc);
-      return newUserDoc;
-    }
-
-    // Rethrow other errors (e.g. wrong password or user not found)
     throw error;
   }
 };
 
-/**
- * Register a new user with single-admin restriction (with automatic Firestore fallback)
- */
-export const registerUser = async (
-  email: string,
-  password: string,
-  displayName?: string,
-  requestedRole: Role | string = ROLES.EMPLEADO
-): Promise<UserSession> => {
-  const normalizedEmail = email.trim().toLowerCase();
-
+export const registerUser = async (email: string, password: string, displayName?: string, requestedRole: Role | string = ROLES.EMPLEADO): Promise<UserSession> => {
+  if (!auth.currentUser) throw new Error('Iniciá sesión como administrador.');
+  const admin = await resolveProfile(auth.currentUser);
+  if (admin.role !== ROLES.ADMIN) throw new Error('No tenés permiso para crear usuarios.');
+  if (requestedRole === ROLES.ADMIN) throw new Error('Ya existe un administrador activo.');
+  const secondaryApp = initializeApp(app.options, 'create-user-' + Date.now());
+  const secondaryAuth = getAuth(secondaryApp);
+  let created: FirebaseUser | null = null;
   try {
-    const existingAdmin = await getExistingAdmin();
-
-    let finalRole = requestedRole;
-    if (finalRole === ROLES.ADMIN && existingAdmin) {
-      throw new Error(
-        `Ya existe un Administrador único registrado (${existingAdmin.email || existingAdmin.displayName}). Por seguridad, solo puede haber 1 Administrador.`
-      );
-    }
-
-    if (!existingAdmin) {
-      finalRole = ROLES.ADMIN;
-    }
-
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
-      const user = userCredential.user;
-
-      if (displayName) {
-        await updateProfile(user, { displayName });
-      }
-
-      const userData: UserSession = {
-        uid: user.uid,
-        email: normalizedEmail,
-        displayName: displayName || normalizedEmail.split('@')[0],
-        role: finalRole,
-        active: true,
-        createdAt: new Date().toISOString(),
-      };
-
-      await setDocument(COLLECTIONS.USERS, user.uid, userData);
-      const fullUser: UserSession = { ...userData, uid: user.uid };
-      return fullUser;
-    } catch (fbAuthError: any) {
-      if (
-        fbAuthError?.code === 'auth/operation-not-allowed' ||
-        fbAuthError?.code === 'auth/admin-restricted-operation' ||
-        fbAuthError?.code === 'auth/configuration-not-found' ||
-        fbAuthError?.message?.includes('operation-not-allowed')
-      ) {
-        console.log('Registering user in Firestore directly (fallback)...');
-        const newUid = `usr_${normalizedEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-        const userData: UserSession = {
-          uid: newUid,
-          id: newUid,
-          email: normalizedEmail,
-          displayName: displayName || normalizedEmail.split('@')[0],
-          role: finalRole,
-          active: true,
-          createdAt: new Date().toISOString(),
-        };
-
-        await setDocument(COLLECTIONS.USERS, newUid, userData);
-        return userData;
-      }
-      throw fbAuthError;
-    }
+    const normalizedEmail = email.trim().toLowerCase();
+    created = (await createUserWithEmailAndPassword(secondaryAuth, normalizedEmail, password)).user;
+    if (displayName) await updateProfile(created, { displayName });
+    const profile: UserSession = { uid: created.uid, id: created.uid, email: normalizedEmail, displayName: displayName || normalizedEmail.split('@')[0], role: requestedRole, active: true, createdAt: new Date().toISOString() };
+    await setDoc(doc(db, COLLECTIONS.USERS, created.uid), profile);
+    return profile;
   } catch (error) {
-    console.error('Error registering user:', error);
+    if (created) await deleteUser(created).catch(() => {});
     throw error;
+  } finally {
+    await signOut(secondaryAuth).catch(() => {});
+    await deleteApp(secondaryApp);
   }
 };
 
@@ -378,7 +215,6 @@ export const transferAdminPrivilege = async (
  */
 export const logoutUser = async (): Promise<void> => {
   try {
-    clearAllFirestoreSubscriptions();
     await signOut(auth);
   } catch (error) {
     console.warn('Sign out warning:', error);
@@ -405,79 +241,24 @@ export const resetPassword = async (email: string): Promise<boolean> => {
  */
 export const subscribeToAuth = (callback: (user: UserSession | null) => void): (() => void) => {
   authSubscribers.add(callback);
-
-  const stored = getStoredSession();
-  try {
-    callback(stored);
-  } catch (e) {
-    console.warn('Error in initial auth callback:', e);
-  }
-
-  let unsubscribeFirebase: (() => void) | null = null;
-  try {
-    unsubscribeFirebase = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
-      if (firebaseUser) {
-        try {
-          const userDoc = await getDocument<UserSession>(COLLECTIONS.USERS, firebaseUser.uid);
-          const isRealAdmin = firebaseUser.uid === 'zvKPMDfIe0ZfwdikFBmhYCyq7w42' || firebaseUser.email === 'admin@sistema.com';
-          const assignedRole = userDoc?.role || (isRealAdmin ? ROLES.ADMIN : ROLES.EMPLEADO);
-
-          if (userDoc && userDoc.active === false) {
-            await logoutUser();
-            return;
-          }
-
-          const fullUser: UserSession = {
-            ...userDoc,
-            uid: firebaseUser.uid,
-            id: firebaseUser.uid,
-            email: firebaseUser.email || '',
-            displayName: userDoc?.displayName || firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Usuario',
-            role: assignedRole,
-            active: userDoc ? userDoc.active !== false : true,
-            photoURL: firebaseUser.photoURL || '',
-            permissions: userDoc?.permissions || undefined,
-          };
-
-          setStoredSession(fullUser);
-        } catch (err) {
-          const isRealAdmin = firebaseUser.uid === 'zvKPMDfIe0ZfwdikFBmhYCyq7w42' || firebaseUser.email === 'admin@sistema.com';
-          const fallbackUser: UserSession = {
-            uid: firebaseUser.uid,
-            id: firebaseUser.uid,
-            email: firebaseUser.email || '',
-            displayName: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Usuario',
-            role: isRealAdmin ? ROLES.ADMIN : ROLES.EMPLEADO,
-            active: true,
-          };
-          setStoredSession(fallbackUser);
-        }
-      } else {
+  let active = true;
+  const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    if (!active) return;
+    if (!firebaseUser) { setStoredSession(null); return; }
+    try {
+      const profile = await resolveProfile(firebaseUser);
+      if (active && auth.currentUser?.uid === firebaseUser.uid) setStoredSession(profile);
+    } catch (error) {
+      console.warn('No se pudo verificar el perfil de usuario:', error);
+      if (active && auth.currentUser?.uid === firebaseUser.uid) {
+        await signOut(auth).catch(() => {});
         setStoredSession(null);
       }
-    });
-  } catch (e) {
-    console.warn('Firebase onAuthStateChanged notice:', e);
-  }
-
-  return () => {
-    authSubscribers.delete(callback);
-    if (unsubscribeFirebase) {
-      try {
-        unsubscribeFirebase();
-      } catch (_) {}
     }
-  };
+  });
+  return () => { active = false; authSubscribers.delete(callback); unsubscribe(); };
 };
 
-/**
- * Quick toggle between Owner (Admin) and Employee (Vendedor) credentials
- */
-export const quickSwitchRole = async (targetRole: Role | string): Promise<UserSession> => {
-  if (targetRole === ROLES.ADMIN) {
-    return loginWithEmail('admin@sistema.com', 'sistema2002');
-  } else {
-    return loginWithEmail('vendedor@sistema.com', 'vendedor2026');
-  }
+export const quickSwitchRole = async (_targetRole: Role | string): Promise<UserSession> => {
+  throw new Error('Cerrá sesión e ingresá con las credenciales de la otra cuenta.');
 };
-

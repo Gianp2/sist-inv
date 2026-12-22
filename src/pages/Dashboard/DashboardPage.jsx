@@ -7,11 +7,13 @@ import { SalesCharts } from './SalesCharts';
 import { RecentActivity } from './RecentActivity';
 import { QuickActions } from './QuickActions';
 import { Skeleton, CardSkeleton } from '../../components/ui/Skeleton';
-import { ShieldCheck, Info } from 'lucide-react';
+import { Info, CalendarDays, CircleDollarSign } from 'lucide-react';
+import { businessDate } from '../../utils/formatters';
+import { Link } from 'react-router-dom';
 
 export function DashboardPage() {
   const { products, loading: productsLoading } = useProducts();
-  const { allMovements, loading: cashLoading } = useCashRegister();
+  const { allMovements, movements, isCashOpen, loading: cashLoading } = useCashRegister();
   const { settings } = useSettings();
   const { can, roleLabel, user } = useAuth();
   const rawStoreName = settings?.businessName || 'Sistema Inv';
@@ -36,40 +38,39 @@ export function DashboardPage() {
   }
 
   // Current Date Strings
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = businessDate();
   const currentMonthStr = todayStr.substring(0, 7);
 
   // Cash Calculations
-  const todayMovements = allMovements.filter((m) => m.date?.startsWith(todayStr));
+  const todayMovements = allMovements.filter((m) => businessDate(m.date) === todayStr);
   const todayIncome = todayMovements
-    .filter((m) => m.type === 'INGRESO' || m.type === 'VENTA' || m.type === 'APERTURA_CAJA')
+    .filter((m) => (m.type === 'INGRESO' || m.type === 'VENTA') && m.paymentMethod !== 'CUENTA_CORRIENTE')
     .reduce((acc, m) => acc + (Number(m.amount) || 0), 0);
 
-  const monthMovements = allMovements.filter((m) => m.date?.startsWith(currentMonthStr));
+  const monthMovements = allMovements.filter((m) => businessDate(m.date).startsWith(currentMonthStr));
   const monthIncome = monthMovements
-    .filter((m) => m.type === 'INGRESO' || m.type === 'VENTA' || m.type === 'APERTURA_CAJA')
+    .filter((m) => (m.type === 'INGRESO' || m.type === 'VENTA') && m.paymentMethod !== 'CUENTA_CORRIENTE')
     .reduce((acc, m) => acc + (Number(m.amount) || 0), 0);
   const monthExpense = monthMovements
     .filter((m) => m.type === 'EGRESO' || m.type === 'RETIRO' || m.type === 'GASTO' || m.type === 'COMPRA')
     .reduce((acc, m) => acc + (Number(m.amount) || 0), 0);
 
   // Stock Calculations
-  const totalStockUnits = products.reduce((acc, p) => acc + (p.stock || 0), 0);
-  const lowStockProducts = products.filter((p) => (p.stock || 0) <= (p.stockMin || 5) && (p.stock || 0) > 0);
-  const outOfStockProducts = products.filter((p) => (p.stock || 0) === 0);
+  const totalStockUnits = products.filter(p => p.active !== false).reduce((acc, p) => acc + (Number(p.stock) || 0), 0);
+  const lowStockProducts = products.filter((p) => p.active !== false && (Number(p.stock) || 0) <= (Number(p.stockMin ?? 5)) && (Number(p.stock) || 0) > 0);
+  const outOfStockProducts = products.filter((p) => p.active !== false && (Number(p.stock) || 0) === 0);
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-center sm:text-left">
+      <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-black text-neutral-900 tracking-tight">
-            Panel de Control
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-semibold text-neutral-900 tracking-tight">Hola, {user?.displayName?.split(" ")[0] || "bienvenido"}</h1><span className="flex gap-2 items-center text-xs text-neutral-500"><CalendarDays size={15}/>{new Date().toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"})}</span></div>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Gestión comercial y control general de stock, caja y cuentas corrientes
+            Resumen de tu negocio
           </p>
         </div>
+        <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3"><CircleDollarSign className={isCashOpen ? "text-emerald-600" : "text-neutral-500"} size={20}/><span className="font-medium text-sm">{isCashOpen ? "Caja abierta" : "Caja cerrada"}</span>{can("cash.view") && <Link to="/caja" className="ml-auto text-sm font-semibold text-blue-700">{isCashOpen ? "Ver turno" : "Abrir caja"}</Link>}</div>
         <QuickActions />
       </div>
 
@@ -80,7 +81,7 @@ export function DashboardPage() {
           <div className="flex-1">
             <span className="font-bold">Sesión activa como {roleLabel}:</span>{' '}
             <span className="text-blue-800">
-              Tienes acceso a la caja del turno, cobro de ventas, registro de clientes y catálogo de stock. Los balances financieros mensuales, costos de compra y configuración del negocio están bloqueados y reservados exclusivamente a la Dueña.
+              Accedé a las operaciones habilitadas para tu perfil.
             </span>
           </div>
         </div>
@@ -102,7 +103,8 @@ export function DashboardPage() {
       {canSeeFinancials && <SalesCharts movements={allMovements} />}
 
       {/* Recent Activity & Stock alerts */}
-      <RecentActivity movements={allMovements} lowStockProducts={[...outOfStockProducts, ...lowStockProducts]} />
+      <RecentActivity movements={canSeeFinancials ? allMovements : movements} lowStockProducts={[...outOfStockProducts, ...lowStockProducts]} />
     </div>
   );
 }
+

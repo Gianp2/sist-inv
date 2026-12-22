@@ -36,12 +36,12 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
   // Mobile background scroll locking logic
   useEffect(() => {
     if (mobileOpen) {
-      const originalOverflow = document.body.style.overflow;
-      const originalTouchAction = document.body.style.touchAction;
+      
+      
 
       // Lock background scroll
-      document.body.style.overflow = 'hidden';
-      document.body.style.touchAction = 'none';
+      
+      
 
       // Handle ESC key to close
       const handleKeyDown = (e) => {
@@ -61,8 +61,8 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
       window.addEventListener('resize', handleResize);
 
       return () => {
-        document.body.style.overflow = originalOverflow;
-        document.body.style.touchAction = originalTouchAction;
+        
+        
         window.removeEventListener('keydown', handleKeyDown);
         window.removeEventListener('resize', handleResize);
       };
@@ -73,24 +73,24 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
     {
       title: 'Principal',
       items: [
-        { name: 'Dashboard', path: '/', end: true, icon: LayoutDashboard },
-        { name: 'Caja del Turno', path: '/caja', icon: CircleDollarSign, badge: 'Caja', permission: 'cash.view' },
+        { name: 'Inicio', path: '/', end: true, icon: LayoutDashboard },
+        { name: 'Caja', path: '/caja', icon: CircleDollarSign, permission: 'cash.view' },
       ],
     },
     {
       title: 'Inventario y Stock',
       items: [
-        { name: 'Productos y Prendas', path: '/productos', icon: Shirt, permission: 'products.view' },
-        { name: 'Revisión de Precios', path: '/revision-precios', icon: TrendingUp, badge: 'Sugerencias', permission: 'pricing.manage' },
-        { name: 'Control de Stock', path: '/stock', icon: Boxes, permission: 'stock.view' },
+        { name: 'Productos', path: '/productos', icon: Shirt, permission: 'products.view' },
+        { name: 'Revisión de Precios', path: '/revision-precios', icon: TrendingUp, permission: 'pricing.manage' },
+        { name: 'Stock', path: '/stock', icon: Boxes, permission: 'stock.view' },
         { name: 'Categorías', path: '/categorias', icon: Tags, permission: 'categories.view' },
         { name: 'Marcas', path: '/marcas', icon: Bookmark, permission: 'brands.view' },
       ],
     },
     {
-      title: 'Operaciones y Contactos',
+      title: 'Operaciones',
       items: [
-        { name: 'Compras de Stock', path: '/compras', icon: ShoppingBag, permission: 'purchases.view' },
+        { name: 'Compras', path: '/compras', icon: ShoppingBag, permission: 'purchases.view' },
         { name: 'Cuentas Corrientes', path: '/cuentas-corrientes', icon: BookOpen, permission: 'current_accounts.view' },
         { name: 'Proveedores', path: '/proveedores', icon: Truck, permission: 'suppliers.view' },
         { name: 'Clientes', path: '/clientes', icon: Users, permission: 'customers.view' },
@@ -99,7 +99,7 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
     {
       title: 'Administración',
       items: [
-        { name: 'Reportes de Gestión', path: '/reportes', icon: BarChart3, permission: 'reports.view' },
+        { name: 'Reportes', path: '/reportes', icon: BarChart3, permission: 'reports.view' },
         { name: 'Usuarios y Permisos', path: '/usuarios', icon: ShieldCheck, permission: 'users.manage' },
         { name: 'Configuración', path: '/configuracion', icon: Settings, permission: 'settings.view' },
       ],
@@ -197,12 +197,12 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
         </div>
 
         {/* Navigation links scrollable area */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-5 scrollbar-thin scrollbar-thumb-neutral-200">
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-4 overscroll-contain scrollbar-thin scrollbar-thumb-neutral-200">
           {visibleSections.map((section, idx) => (
             <div key={idx} className="space-y-1">
               <p
                 className={cn(
-                  'px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1.5',
+                  'px-3 text-[10px] font-semibold text-neutral-500 uppercase tracking-wider mb-1.5',
                   isCollapsed && 'lg:hidden'
                 )}
               >
@@ -218,9 +218,9 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 relative group',
+                        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-150 relative group',
                         isActive
-                          ? 'bg-neutral-900 text-white shadow-2xs font-bold'
+                          ? 'bg-blue-50 text-blue-800 font-semibold ring-1 ring-inset ring-blue-100'
                           : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900',
                         isCollapsed && 'lg:justify-center lg:px-0'
                       )
@@ -297,3 +297,4 @@ export function Sidebar({ isCollapsed, toggleSidebar, mobileOpen, setMobileOpen 
     </>
   );
 }
+

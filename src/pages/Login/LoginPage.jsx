@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Lock,
-  LogIn,
-  Mail,
-  ShieldCheck,
-  Shirt,
-  UserCheck,
-} from 'lucide-react';
+import { ArrowRight, Boxes, Lock, Mail, Shirt, ShieldCheck, ChartNoAxesCombined, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useSettings } from '../../context/SettingsContext';
 import { Button } from '../../components/ui/Button';
@@ -19,191 +11,60 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const { login, user } = useAuth();
+  const [recovering, setRecovering] = useState(false);
+  const { login, user, resetPassword } = useAuth();
   const { settings } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const rawStoreName = settings?.businessName || 'Sistema Inv';
-  const storeName = /dual/i.test(rawStoreName) ? 'Sistema Inv' : rawStoreName;
-
-  const from =
-    location.state?.from?.pathname && location.state.from.pathname !== '/login'
-      ? location.state.from.pathname
-      : '/';
-
-  useEffect(() => {
-    if (user) {
-      navigate(from, { replace: true });
-    }
-  }, [user, navigate, from]);
-
-  const handleSubmit = async (event) => {
+  const storeName = settings?.businessName || 'Sistema Inv';
+  const from = location.state?.from?.pathname && location.state.from.pathname !== '/login' ? location.state.from.pathname : '/';
+  useEffect(() => { if (user) navigate(from, { replace: true }); }, [user, navigate, from]);
+  async function handleSubmit(event) {
     event.preventDefault();
-
-    if (!email.trim() || !password) {
-      toastAlert.error(
-        'Campos obligatorios',
-        'Ingresá tu correo electrónico y contraseña para continuar.'
-      );
-      return;
-    }
-
+    if (loading || recovering) return;
     setLoading(true);
-
     try {
-      const loggedUser = await login(email.trim(), password);
-
-      const isOwnerRole =
-        email.toLowerCase().includes('admin') ||
-        loggedUser?.role === 'ADMIN' ||
-        loggedUser?.role === 'DUEÑA';
-
-      const roleDisplayName = isOwnerRole ? 'Dueña / Administradora' : 'Vendedora';
-      const userDisplayName =
-        loggedUser?.displayName || (isOwnerRole ? 'Dueña' : 'Vendedora');
-
+      const logged = await login(email.trim(), password);
       sessionStorage.setItem('sistema_startup_toast', 'true');
-
-      toastAlert.welcome(userDisplayName, storeName, roleDisplayName);
+      toastAlert.welcome(logged.displayName || 'Usuario', storeName, logged.role === 'ADMIN' ? 'Administración' : 'Equipo');
       navigate(from, { replace: true });
     } catch (error) {
-      console.warn('Login attempt error:', error);
-      toastAlert.error(
-        'No pudimos iniciar sesión',
-        error?.message || 'Verificá que las credenciales ingresadas sean correctas.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickFill = (fillEmail, fillPassword, roleName) => {
-    setEmail(fillEmail);
-    setPassword(fillPassword);
-    toastAlert.info(
-      `Credenciales de ${roleName} preparadas`,
-      'Revisá los datos y seleccioná "Ingresar al Sistema".'
-    );
-  };
-
+      toastAlert.error('No pudimos iniciar sesión', error?.message || 'Revisá tus datos e intentá nuevamente.');
+    } finally { setLoading(false); }
+  }
+  async function recover() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { toastAlert.warning('Ingresá tu correo', 'Escribí el correo asociado a tu cuenta.'); return; }
+    setRecovering(true);
+    try { await resetPassword(email.trim()); } catch (_) {} finally { setRecovering(false); }
+  }
   return (
-    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-neutral-100 px-4 py-10">
-      <div className="w-full max-w-[400px]">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-900 text-white shadow-md">
-            <Shirt className="h-6 w-6" strokeWidth={1.75} />
+    <main className="min-h-[100dvh] grid lg:grid-cols-[1fr_1fr] bg-white">
+      <section className="hidden lg:flex relative overflow-hidden bg-[#10223e] text-white flex-col justify-between p-12 xl:p-16">
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,#285ca5_0%,transparent_60%)]" />
+        <div className="relative flex items-center gap-3"><div className="p-3 bg-white/10 rounded-xl ring-1 ring-white/15"><Shirt size={26}/></div><span className="font-semibold text-xl">{storeName}</span></div>
+        <div className="relative max-w-lg space-y-7">
+          <h1 className="text-5xl xl:text-6xl font-medium leading-[1.12] text-white">Tu negocio,<br/>en un solo lugar.</h1>
+          <div className="grid gap-3">
+            {[[Boxes,'Inventario y variantes'],[ShoppingBag,'Ventas y caja'],[ChartNoAxesCombined,'Reportes y gestión']].map(([Icon,label]) => <div key={label} className="flex items-center gap-3 text-blue-100"><Icon size={18}/>{label}</div>)}
           </div>
-          <p className="text-[16px] font-semibold text-neutral-900">{storeName}</p>
-          <p className="mt-1 text-[13px] text-neutral-500">Sistema de gestión</p>
         </div>
-
-        {/* Card */}
-        <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-sm sm:p-8">
-          <div className="mb-8 text-center">
-            <h2 className="text-[1.6rem] font-semibold tracking-tight text-neutral-900">
-              Iniciar sesión
-            </h2>
-            <p className="mt-2 text-[14px] text-neutral-500">
-              Ingresá tus datos para acceder al sistema
-            </p>
-          </div>
-
-          {/* Formulario */}
-          <form onSubmit={handleSubmit} className="space-y-4.5">
-            <Input
-              id="login-email-input"
-              label="Correo electrónico"
-              type="email"
-              placeholder="tu-correo@sistema.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              leftIcon={Mail}
-              required
-              disabled={loading}
-              autoComplete="email"
-              className="h-12 rounded-xl text-[14px]"
-            />
-
-            <Input
-              id="login-password-input"
-              label="Contraseña"
-              type="password"
-              placeholder="Ingresá tu contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              leftIcon={Lock}
-              showPasswordToggle
-              required
-              disabled={loading}
-              autoComplete="current-password"
-              className="h-12 rounded-xl text-[14px]"
-            />
-
-            <Button
-              id="btn-submit-login"
-              type="submit"
-              variant="primary"
-              className="mt-1 h-12 w-full rounded-xl text-[14px] font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
-              isLoading={loading}
-              leftIcon={LogIn}
-            >
-              Ingresar al Sistema
-            </Button>
+        <p className="relative text-sm text-blue-200">Gestión comercial para indumentaria</p>
+      </section>
+      <section className="flex flex-col items-center justify-center px-6 py-10 sm:p-12">
+        <div className="w-full max-w-[400px]">
+          <div className="flex items-center gap-3 mb-10 lg:hidden"><div className="p-3 bg-blue-700 text-white rounded-xl"><Shirt size={24}/></div><div><p className="font-bold">{storeName}</p><p className="text-xs text-neutral-500">Gestión comercial</p></div></div>
+          <h2 className="text-3xl font-semibold tracking-tight">Iniciar sesión</h2>
+          <p className="text-sm text-neutral-500 mt-2 mb-8">Ingresá con tu cuenta para continuar.</p>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <Input label="Correo electrónico" type="email" placeholder="nombre@correo.com" value={email} onChange={e=>setEmail(e.target.value)} leftIcon={Mail} required disabled={loading || recovering} autoComplete="username" className="h-12" />
+            <Input label="Contraseña" type="password" placeholder="Tu contraseña" value={password} onChange={e=>setPassword(e.target.value)} leftIcon={Lock} showPasswordToggle required disabled={loading || recovering} autoComplete="current-password" className="h-12" />
+            <div className="flex justify-end"><button type="button" disabled={loading || recovering} onClick={recover} className="text-sm font-medium text-blue-700 hover:underline">{recovering ? 'Enviando...' : '¿Olvidaste tu contraseña?'}</button></div>
+            <Button type="submit" isLoading={loading} disabled={recovering} rightIcon={ArrowRight} className="w-full h-12">Ingresar</Button>
           </form>
-
-          {/* Acceso rápido */}
-          <div className="mt-7 border-t border-neutral-100 pt-6">
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-3.5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600">
-                    <UserCheck className="h-4 w-4" strokeWidth={1.75} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-neutral-800">
-                      Vendedora / Empleado
-                    </p>
-                    <p className="truncate font-mono text-[11.5px] text-neutral-500">
-                      vendedor@sistema.com
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleQuickFill(
-                      'vendedor@sistema.com',
-                      'vendedor2026',
-                      'Vendedora'
-                    )
-                  }
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-[11.5px] font-semibold text-neutral-700 transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white active:scale-95"
-                >
-                  Autocompletar
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Seguridad */}
-          <div className="mt-6 flex items-center justify-center gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" strokeWidth={1.75} />
-            <span className="text-[12px] font-medium text-neutral-500">
-              Acceso protegido · Conexión segura
-            </span>
-          </div>
+          <div className="flex items-center justify-center gap-2 mt-8 text-xs text-neutral-500"><ShieldCheck size={16} className="text-emerald-600"/> Acceso con tu cuenta personal</div>
+          <p className="text-center text-xs text-neutral-400 mt-10">Desarrollado por G. Pasquinelli</p>
         </div>
-
-        {/* Footer */}
-        <p className="mt-6 text-center text-[12px] font-medium text-neutral-400">
-          {storeName} · Sistema de gestión
-        </p>
-      </div>
+      </section>
     </main>
   );
 }

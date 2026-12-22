@@ -24,7 +24,8 @@ export const Input = React.forwardRef(
     ref
   ) => {
     const [showPassword, setShowPassword] = React.useState(false);
-    const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const generatedId = React.useId();
+    const inputId = id || generatedId;
     const isNumeric = type === 'number';
     const isPassword = type === 'password';
     const effectiveType = isPassword && showPassword ? 'text' : type;
@@ -74,7 +75,7 @@ export const Input = React.forwardRef(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-bold text-neutral-700 uppercase tracking-wider"
+            className="block text-xs font-medium text-neutral-700"
           >
             {label}
           </label>
@@ -87,6 +88,7 @@ export const Input = React.forwardRef(
           )}
           <input
             id={inputId}
+            aria-invalid={Boolean(error)}
             ref={ref}
             type={effectiveType}
             value={displayValue}
@@ -94,13 +96,13 @@ export const Input = React.forwardRef(
             onInput={handleInputInternal}
             onFocus={handleFocusInternal}
             className={cn(
-              'w-full rounded-xl border bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all duration-150',
-              'focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent',
+              'w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all duration-150',
+              'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
               LeftIcon ? 'pl-9' : 'pl-3.5',
               (RightIcon || (isPassword && showPasswordToggle)) ? 'pr-10' : 'pr-3.5',
               error
                 ? 'border-rose-500 focus:ring-rose-500'
-                : 'border-neutral-300 hover:border-neutral-400 focus:border-neutral-900',
+                : 'border-neutral-300 hover:border-neutral-400 focus:border-blue-500',
               className
             )}
             {...props}
@@ -136,4 +138,5 @@ export const Input = React.forwardRef(
 );
 
 Input.displayName = 'Input';
+
 

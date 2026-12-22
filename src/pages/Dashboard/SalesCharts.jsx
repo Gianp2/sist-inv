@@ -1,6 +1,6 @@
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar, CartesianGrid, Legend } from 'recharts';
 import { Card, CardHeader } from '../../components/ui/Card';
-import { formatCurrency } from '../../utils/formatters';
+import { businessDate, formatCurrency } from '../../utils/formatters';
 
 export function SalesCharts({ movements = [] }) {
   // Generate last 7 days chart data
@@ -9,11 +9,11 @@ export function SalesCharts({ movements = [] }) {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
     const dayName = days[d.getDay()];
-    const dateStr = d.toISOString().split('T')[0];
+    const dateStr = businessDate(d);
 
-    const dayMovs = movements.filter((m) => m.date && m.date.startsWith(dateStr));
+    const dayMovs = movements.filter((m) => m.date && businessDate(m.date) === dateStr);
     const income = dayMovs
-      .filter((m) => m.type === 'INGRESO' || m.type === 'VENTA' || m.type === 'APERTURA_CAJA')
+      .filter((m) => (m.type === 'INGRESO' || m.type === 'VENTA') && m.paymentMethod !== 'CUENTA_CORRIENTE')
       .reduce((acc, m) => acc + (Number(m.amount) || 0), 0);
     const expense = dayMovs
       .filter((m) => m.type === 'EGRESO' || m.type === 'RETIRO' || m.type === 'GASTO' || m.type === 'COMPRA')
@@ -87,3 +87,4 @@ export function SalesCharts({ movements = [] }) {
     </div>
   );
 }
+

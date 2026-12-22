@@ -1,3 +1,4 @@
+import { saveCheckout } from '../../services/firebase/checkout';
 import { useState, useMemo, useEffect } from 'react';
 import { useCashRegister } from '../../context/CashContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -145,7 +146,7 @@ export function CajaPage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Form states
-  const [initialAmount, setInitialAmount] = useState('5000');
+  const [initialAmount, setInitialAmount] = useState('');
   const [actualClosingCash, setActualClosingCash] = useState('');
   const [closingNotes, setClosingNotes] = useState('');
 
@@ -210,128 +211,12 @@ export function CajaPage() {
     }
   };
 
-  const handleSaveSale = async ({ items, total, paymentMethod, customerId, customerName, notes, date }) => {
+  const handleSaveSale = async (sale) => {
     try {
-      const saleNumber = `VTA-${Date.now().toString().slice(-6)}`;
-
-      // 1. Deduct stock for each item & variant
-      for (const item of items) {
-        if (!item.productId) continue;
-        try {
-          const product = await getDocument(COLLECTIONS.PRODUCTS, item.productId);
-          if (product) {
-            let updatedVariants = product.variants || [];
-            if (updatedVariants.length > 0) {
-              updatedVariants = updatedVariants.map((v) => {
-                const isMatch = (item.variantId && v.id === item.variantId) || (v.color === item.color && v.size === item.size);
-                if (isMatch) {
-                  return { ...v, stock: Math.max(0, (Number(v.stock) || 0) - Number(item.quantity)) };
-                }
-                return v;
-              });
-            }
-            const totalStock = calculateTotalStock(
-              updatedVariants,
-              Math.max(0, (Number(product.stock) || 0) - Number(item.quantity))
-            );
-            await updateDocument(COLLECTIONS.PRODUCTS, item.productId, {
-              variants: updatedVariants,
-              stock: Math.max(0, totalStock),
-            });
-
-            // Log stock movement
-            await addDocument(COLLECTIONS.STOCK_MOVEMENTS, {
-              productId: item.productId,
-              productName: item.productName,
-              variantId: item.variantId || null,
-              size: item.size || 'Único',
-              color: item.color || 'Único',
-              quantity: -Number(item.quantity),
-              type: 'VENTA',
-              referenceId: saleNumber,
-              date: date || new Date().toISOString(),
-            });
-          }
-        } catch (err) {
-          console.error('Error updating stock on sale:', err);
-        }
-      }
-
-      // 2. Save Sale Document
-      try {
-        await addDocument(COLLECTIONS.SALES, {
-          saleNumber,
-          items,
-          total: Number(total),
-          paymentMethod,
-          isCredit: paymentMethod === 'CUENTA_CORRIENTE',
-          cashRegisterId: currentShift?.id || null,
-          customerId: customerId || null,
-          customerName: customerName || 'Consumidor Final',
-          seller: user?.displayName || 'Administrador',
-          notes: notes || '',
-          date: date || new Date().toISOString(),
-        });
-      } catch (err) {
-        console.error('Error recording sale doc:', err);
-      }
-
-      const itemsSummary = items
-        .map((i) => `${i.productName} (${i.size}/${i.color}) x${i.quantity}`)
-        .join(', ');
-
-      // 3. Update customer stats & Current Account if customer selected
-      if (customerId) {
-        try {
-          const cust = await getDocument(COLLECTIONS.CUSTOMERS, customerId);
-          if (cust) {
-            const currentDebt = Number(cust.currentBalance) || 0;
-            const newDebt = paymentMethod === 'CUENTA_CORRIENTE' ? currentDebt + Number(total) : currentDebt;
-
-            await updateDocument(COLLECTIONS.CUSTOMERS, customerId, {
-              totalPurchases: (Number(cust.totalPurchases) || 0) + Number(total),
-              purchaseCount: (Number(cust.purchaseCount) || 0) + 1,
-              currentBalance: newDebt,
-              lastPurchaseDate: new Date().toISOString(),
-            });
-
-            // Automatically record debt in Current Accounts
-            if (paymentMethod === 'CUENTA_CORRIENTE') {
-              await addDocument(COLLECTIONS.CURRENT_ACCOUNTS, {
-                customerId,
-                customerName: customerName || cust.name,
-                customerPhone: cust.phone || '',
-                type: 'DEUDA',
-                amount: Number(total),
-                saleNumber,
-                itemsSummary,
-                notes: notes || `Venta a Cuenta Corriente ${saleNumber}`,
-                user: user?.displayName || 'Administrador',
-                date: date || new Date().toISOString(),
-                previousBalance: currentDebt,
-                balanceAfter: newDebt,
-              });
-            }
-          }
-        } catch (err) {
-          console.error('Error updating customer debt:', err);
-        }
-      }
-
-      // 4. Record Cash Movement
-      await addMovement({
-        type: 'VENTA',
-        category: paymentMethod === 'CUENTA_CORRIENTE' ? 'Venta Cuenta Corriente' : 'Venta Mostrador',
-        amount: Number(total),
-        description: `Venta ${saleNumber}: ${itemsSummary}${notes ? ` - ${notes}` : ''}`,
-        paymentMethod,
-        user: user?.displayName || 'Administrador',
-        date: date || new Date().toISOString(),
-      });
-
-      toastAlert.saleSuccess(saleNumber, formatCurrency(total));
+      const saleNumber = await saveCheckout({ ...sale, shiftId: currentShift?.id || null, seller: user?.displayName || 'Administrador' });
+      toastAlert.saleSuccess(saleNumber, formatCurrency(sale.total));
     } catch (err) {
-      toastAlert.error('Error al procesar venta', err.message || 'No se pudo guardar la venta');
+      toastAlert.error('No se registró la venta', err.message || 'Volvé a intentar con conexión.');
       throw err;
     }
   };
@@ -2375,3 +2260,4 @@ export function CajaPage() {
     </div>
   );
 }
+

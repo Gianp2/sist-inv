@@ -10,6 +10,8 @@ import {
   setStoredSession,
   quickSwitchRole,
 } from '../services/firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../services/firebase/config';
 import { COLLECTIONS } from '../constants/collections';
 import { getDocument, subscribeCollection } from '../services/firebase/firestore';
 import { ROLES, hasPermission, ROLE_LABELS } from '../constants/roles';
@@ -19,9 +21,9 @@ import { toastAlert } from '../components/ui/Toast';
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => getStoredSession());
-  const [loading, setLoading] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [error, setError] = useState(null);
   const [activeAdminUser, setActiveAdminUser] = useState(null);
@@ -41,71 +43,23 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  useEffect(() => subscribeToAuth(currentUser => {
+    setUser(currentUser);
+    setLoading(false);
+    setIsInitializing(false);
+  }), []);
+
   useEffect(() => {
-    // Safety failsafe: never let page be stuck in loading state
-    const safetyTimer = setTimeout(() => {
-      setLoading(false);
-      setIsInitializing(false);
-    }, 400);
+    if (!user?.uid) return;
+    const uid = user.uid;
+    return onSnapshot(doc(db, COLLECTIONS.USERS, uid), { includeMetadataChanges: true }, snap => {
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+      const profile = snap.data();
+      if (!profile || profile.active !== true) { logoutUser(); setUser(null); return; }
+      setUser(prev => prev?.uid === uid ? { ...prev, ...profile, uid, id: uid } : prev);
+    }, () => {});
+  }, [user?.uid]);
 
-    // 1. Initial check & seed catalog/default admin
-    seedDatabaseIfEmpty().then(() => {
-      syncAdminStatus();
-    }).catch(console.warn);
-
-    // 2. Subscribe to users collection changes to track real-time admin role updates
-    const unsubscribeUsers = subscribeCollection(
-      COLLECTIONS.USERS,
-      [],
-      (usersList) => {
-        const foundAdmin = usersList.find((u) => u.role === ROLES.ADMIN && u.active !== false);
-        setActiveAdminUser(foundAdmin || null);
-
-        // If current logged-in user had their role, active status, or permissions updated in Firestore, sync state
-        if (user) {
-          const currentInDb = usersList.find((u) => (u.uid || u.id) === (user.uid || user.id));
-          if (currentInDb) {
-            if (currentInDb.active === false) {
-              logoutUser();
-              setUser(null);
-              return;
-            }
-            const permissionsChanged =
-              JSON.stringify(currentInDb.permissions || null) !==
-              JSON.stringify(user.permissions || null);
-
-            if (
-              currentInDb.role !== user.role ||
-              currentInDb.active !== user.active ||
-              permissionsChanged
-            ) {
-              setUser((prev) => {
-                const updated = prev ? { ...prev, ...currentInDb } : currentInDb;
-                setStoredSession(updated);
-                return updated;
-              });
-            }
-          }
-        }
-      },
-      (err) => console.warn('Users subscription error in AuthProvider:', err)
-    );
-
-    // 3. Subscribe to Auth session state
-    const unsubscribeAuth = subscribeToAuth((currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-      setIsInitializing(false);
-    });
-
-    return () => {
-      clearTimeout(safetyTimer);
-      unsubscribeAuth();
-      if (typeof unsubscribeUsers === 'function') {
-        unsubscribeUsers();
-      }
-    };
-  }, [syncAdminStatus]);
 
   // Refresh user data manually
   const refreshUser = useCallback(async () => {
@@ -130,7 +84,7 @@ export function AuthProvider({ children }) {
     try {
       const loggedUser = await loginWithEmail(email, password);
       setUser(loggedUser);
-      await syncAdminStatus();
+      syncAdminStatus();
       return loggedUser;
     } catch (err) {
       setError(err.message || 'Error al iniciar sesión');
@@ -147,8 +101,7 @@ export function AuthProvider({ children }) {
     setError(null);
     try {
       const newUser = await registerUser(email, password, displayName, role);
-      setUser(newUser);
-      await syncAdminStatus();
+      syncAdminStatus();
       return newUser;
     } catch (err) {
       setError(err.message || 'Error al registrar usuario');
@@ -277,3 +230,4 @@ export const useAuth = () => {
   }
   return context;
 };
+

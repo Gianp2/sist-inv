@@ -13,18 +13,7 @@ const SettingsContext = createContext(null);
 
 const SETTINGS_STORAGE_KEY = 'sistemainv_settings_cache';
 
-const cleanStoreSettings = (raw) => {
-  if (!raw || typeof raw !== 'object') return raw;
-  const cleaned = { ...raw };
-  if (typeof cleaned.businessName === 'string' && /dual/i.test(cleaned.businessName)) {
-    cleaned.businessName = 'Sistema Inv';
-  }
-  if (typeof cleaned.legalName === 'string' && /dual/i.test(cleaned.legalName)) {
-    cleaned.legalName = 'Sistema Inv';
-  }
-  cleaned.address = '';
-  return cleaned;
-};
+const cleanStoreSettings = (raw) => raw ? { ...raw } : raw;
 
 const getInitialCachedSettings = () => {
   try {
@@ -54,17 +43,12 @@ export function SettingsProvider({ children }) {
       .then((data) => {
         if (isMounted && data) {
           const rawMerged = { ...INITIAL_SETTINGS, ...data };
-          const hadDual = /dual/i.test(rawMerged.businessName || '') || /dual/i.test(rawMerged.legalName || '');
-          const hadAddress = Boolean(rawMerged.address && rawMerged.address.trim());
           const cleaned = cleanStoreSettings(rawMerged);
           setSettings(cleaned);
           try {
             localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(cleaned));
           } catch (_) {}
-          // Silently clean Firestore document if it previously contained Dual or an address
-          if (hadDual || hadAddress) {
-            setDocument(COLLECTIONS.SETTINGS, 'general', cleaned).catch(() => {});
-          }
+
         }
       })
       .catch((err) => {
@@ -129,17 +113,15 @@ export function SettingsProvider({ children }) {
         currency: currencyCode,
         currencyCode,
         currencySymbol,
-        address: '', // address completely removed from system
         updatedAt: new Date().toISOString(),
       });
 
-      // Optimistic instant state update across all components
+      await setDocument(COLLECTIONS.SETTINGS, 'general', enriched);
       setSettings(enriched);
       try {
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(enriched));
       } catch (_) {}
 
-      await setDocument(COLLECTIONS.SETTINGS, 'general', enriched);
       toast.success('¡Datos de la tienda guardados y actualizados en todo el sistema!');
       return enriched;
     } catch (error) {
@@ -183,3 +165,4 @@ export function useSettings() {
   }
   return context;
 }
+

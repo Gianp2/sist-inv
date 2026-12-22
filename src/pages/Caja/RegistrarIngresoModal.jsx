@@ -41,7 +41,8 @@ export function RegistrarIngresoModal({
   // When product is selected, pre-fill variant and price
   const selectedProduct = products.find((p) => p.id === selectedProductId);
   const productVariants = selectedProduct?.variants || [];
-  const selectedVariant = productVariants.find((v) => v.id === selectedVariantId);
+  const variantKey = (v, idx) => v.id || `var-${v.color || 'c'}-${v.size || 's'}-${idx}`;
+  const selectedVariant = productVariants.find((v, idx) => variantKey(v, idx) === selectedVariantId);
 
   const handleProductChange = (productId) => {
     setSelectedProductId(productId);
@@ -49,7 +50,7 @@ export function RegistrarIngresoModal({
     if (prod) {
       setUnitPrice(prod.salePrice || '');
       if (prod.variants && prod.variants.length > 0) {
-        setSelectedVariantId(prod.variants[0].id);
+        setSelectedVariantId(variantKey(prod.variants[0], 0));
       } else {
         setSelectedVariantId('');
       }
@@ -66,22 +67,23 @@ export function RegistrarIngresoModal({
     }
 
     const qty = Number(quantity);
-    if (!qty || qty <= 0) {
+    if (!Number.isSafeInteger(qty) || qty <= 0) {
       toastAlert.error('Cantidad no válida', 'Ingresa una cantidad mayor a 0 unidades.');
       return;
     }
 
     const price = Number(unitPrice);
-    if (price < 0 || isNaN(price)) {
+    if (!Number.isFinite(price) || price <= 0) {
       toastAlert.error('Precio no válido', 'Ingresa un precio de venta numérico.');
       return;
     }
 
+    if (productVariants.length && !selectedVariant) { toastAlert.warning("Seleccioná un talle y color", "Elegí una variante disponible."); return; }
     // Check variant stock availability
     if (selectedVariant) {
       const availableStock = Number(selectedVariant.stock) || 0;
       const alreadyInCart = cartItems
-        .filter((i) => i.productId === selectedProduct.id && i.variantId === selectedVariant.id)
+        .filter((i) => i.productId === selectedProduct.id && (selectedVariant.id ? i.variantId === selectedVariant.id : i.size === selectedVariant.size && i.color === selectedVariant.color))
         .reduce((sum, i) => sum + i.quantity, 0);
 
       if (qty + alreadyInCart > availableStock) {
@@ -136,6 +138,7 @@ export function RegistrarIngresoModal({
   // Submit Sale with Stock Deduction
   const handleSubmitSale = async (e) => {
     e.preventDefault();
+    if (loading) return;
     if (cartItems.length === 0) {
       toastAlert.warning(
         'Venta sin prendas',
@@ -184,6 +187,7 @@ export function RegistrarIngresoModal({
   // Submit Direct Income
   const handleSubmitDirect = async (e) => {
     e.preventDefault();
+    if (loading) return;
     const amount = Number(directAmount);
     if (!amount || amount <= 0) {
       toastAlert.error('Monto requerido', 'Ingresa un importe válido mayor a $ 0.');
@@ -568,3 +572,4 @@ export function RegistrarIngresoModal({
     </Modal>
   );
 }
+

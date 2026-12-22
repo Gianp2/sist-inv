@@ -91,17 +91,17 @@ export function StatCards({
       ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 min-[400px]:grid-cols-2 xl:grid-cols-4 gap-3">
       {stats.map((stat, idx) => {
         const Icon = stat.icon;
         return (
-          <Card key={idx} className="p-5 flex flex-col justify-between hover:shadow-xs transition-shadow bg-white">
-            <div className="flex items-start justify-between">
-              <div>
+          <Card key={idx} className="p-4 sm:p-5 flex flex-col justify-between hover:shadow-xs transition-shadow bg-white">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-neutral-500">
                   {stat.title}
                 </p>
-                <h4 className="text-xl sm:text-2xl font-black text-neutral-900 mt-1.5 tracking-tight">
+                <h4 className="text-xl sm:text-2xl font-bold tabular-nums break-words text-neutral-900 mt-1.5 tracking-tight">
                   {stat.value}
                 </h4>
               </div>
@@ -111,7 +111,7 @@ export function StatCards({
             </div>
             <div className="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between text-[11px] text-neutral-500 font-medium">
               <span>{stat.subtitle}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400" />
+              
             </div>
           </Card>
         );
@@ -119,3 +119,4 @@ export function StatCards({
     </div>
   );
 }
+

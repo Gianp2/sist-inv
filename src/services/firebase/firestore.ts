@@ -286,138 +286,27 @@ export const sanitizeForFirestore = (val: any): any => {
  * Add a new document with auto-generated ID & optimistic instant cache update
  */
 export const addDocument = async <T = any>(collectionName: string, data: any): Promise<T> => {
-  initWarmCache(collectionName);
-
-  const newId = 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-  const nowIso = new Date().toISOString();
+  const ref = doc(collection(db, collectionName));
   const cleanData = sanitizeForFirestore(data);
-  const newItem = {
-    id: newId,
-    ...cleanData,
-    createdAt: nowIso,
-    updatedAt: nowIso,
-  };
-
-  // Immediate local update
-  const existing = collectionCache.get(collectionName) || [];
-  notifySubscribers(collectionName, [newItem, ...existing]);
-
-  try {
-    const colRef = collection(db, collectionName);
-    const docData = {
-      ...cleanData,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    const docRef = await addDoc(colRef, docData);
-    const finalItem = { id: docRef.id, ...docData };
-
-    // Update with real Firestore ID if successful, avoiding duplicate if onSnapshot already received it
-    const current = collectionCache.get(collectionName) || [];
-    const alreadyExists = current.some((item: any) => item.id === docRef.id);
-    const updated = alreadyExists
-      ? current.filter((item: any) => item.id !== newId)
-      : current.map((item: any) => (item.id === newId ? { ...item, id: docRef.id } : item));
-    notifySubscribers(collectionName, updated);
-
-    return finalItem as T;
-  } catch (error) {
-    // Keep local data safe in cache and storage instead of reverting and causing data loss
-    console.warn(`[Firestore addDocument Notice in "${collectionName}"]: Saved locally in persistent storage.`, error);
-    return newItem as unknown as T;
-  }
+  await setDoc(ref, { ...cleanData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  return { ...cleanData, id: ref.id } as T;
 };
 
-/**
- * Set document with a specific ID & optimistic update
- */
-export const setDocument = async <T = any>(
-  collectionName: string,
-  docId: string,
-  data: any,
-  merge: boolean = true
-): Promise<T> => {
-  initWarmCache(collectionName);
-
-  const nowIso = new Date().toISOString();
+export const setDocument = async <T = any>(collectionName: string, docId: string, data: any, merge = true): Promise<T> => {
   const cleanData = sanitizeForFirestore(data);
-  const optimisticItem = {
-    id: docId,
-    ...cleanData,
-    updatedAt: nowIso,
-  };
-
-  // Optimistic update
-  const existing = collectionCache.get(collectionName) || [];
-  const exists = existing.some((item: any) => item.id === docId);
-  const updatedList = exists
-    ? existing.map((item: any) => (item.id === docId ? { ...item, ...optimisticItem } : item))
-    : [optimisticItem, ...existing];
-  notifySubscribers(collectionName, updatedList);
-
-  try {
-    const docRef = doc(db, collectionName, docId);
-    const docData = {
-      ...cleanData,
-      updatedAt: serverTimestamp(),
-    };
-    await setDoc(docRef, docData, { merge });
-    return { id: docId, ...docData } as T;
-  } catch (error) {
-    console.warn(`[Firestore setDocument Notice in "${collectionName}/${docId}"]: Saved locally in persistent storage.`, error);
-    return optimisticItem as unknown as T;
-  }
+  await setDoc(doc(db, collectionName, docId), { ...cleanData, updatedAt: serverTimestamp() }, { merge });
+  return { ...cleanData, id: docId } as T;
 };
 
-/**
- * Update an existing document with instant optimistic cache propagation
- */
-export const updateDocument = async <T = any>(
-  collectionName: string,
-  docId: string,
-  data: any
-): Promise<T> => {
-  initWarmCache(collectionName);
-
+export const updateDocument = async <T = any>(collectionName: string, docId: string, data: any): Promise<T> => {
   const cleanData = sanitizeForFirestore(data);
-  const existing = collectionCache.get(collectionName) || [];
-  const updatedList = existing.map((item: any) =>
-    item.id === docId ? { ...item, ...cleanData, updatedAt: new Date().toISOString() } : item
-  );
-  notifySubscribers(collectionName, updatedList);
-
-  try {
-    const docRef = doc(db, collectionName, docId);
-    const updateData = {
-      ...cleanData,
-      updatedAt: serverTimestamp(),
-    };
-    await updateDoc(docRef, updateData);
-    return { id: docId, ...updateData } as T;
-  } catch (error) {
-    console.warn(`[Firestore updateDocument Notice in "${collectionName}/${docId}"]: Updated locally in persistent storage.`, error);
-    return { id: docId, ...cleanData } as T;
-  }
+  await updateDoc(doc(db, collectionName, docId), { ...cleanData, updatedAt: serverTimestamp() });
+  return { ...cleanData, id: docId } as T;
 };
 
-/**
- * Delete a document by ID with instant optimistic removal
- */
 export const deleteDocument = async (collectionName: string, docId: string): Promise<string> => {
-  initWarmCache(collectionName);
-
-  const existing = collectionCache.get(collectionName) || [];
-  const updatedList = existing.filter((item: any) => item.id !== docId);
-  notifySubscribers(collectionName, updatedList);
-
-  try {
-    const docRef = doc(db, collectionName, docId);
-    await deleteDoc(docRef);
-    return docId;
-  } catch (error) {
-    console.warn(`[Firestore deleteDocument Notice in "${collectionName}/${docId}"]: Deleted locally from persistent storage.`, error);
-    return docId;
-  }
+  await deleteDoc(doc(db, collectionName, docId));
+  return docId;
 };
 
 /**
@@ -478,24 +367,25 @@ export const subscribeCollection = <T = any>(
       const colRef = collection(db, collectionName);
       const unsubscribe = onSnapshot(
         colRef,
+        { includeMetadataChanges: true },
         (snapshot) => {
           const items = snapshot.docs.map((docSnap) => ({
             id: docSnap.id,
             ...docSnap.data(),
           }));
 
-          // Preserve any local unconfirmed items that were added recently
-          const current = collectionCache.get(collectionName) || [];
-          const localOnly = current.filter(
-            (item: any) =>
-              item &&
-              typeof item.id === 'string' &&
-              item.id.startsWith('doc_') &&
-              !items.some((fi) => fi.id === item.id)
-          );
-
-          const merged = deduplicateById([...items, ...localOnly]);
-          notifySubscribers(collectionName, merged);
+          if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+          const localOnly = (collectionCache.get(collectionName) || []).filter(item =>
+            typeof item?.id === 'string' && item.id.startsWith('doc_') && !items.some(remote => remote.id === item.id));
+          if (localOnly.length && !snapshot.metadata.fromCache) {
+            try {
+              const key = LOCAL_STORAGE_PREFIX + 'unconfirmed_backup_' + collectionName;
+              const previous = JSON.parse(localStorage.getItem(key) || '[]');
+              localStorage.setItem(key, JSON.stringify(deduplicateById([...previous, ...localOnly])));
+              console.warn('Hay registros antiguos sin confirmar, preservados en copia local:', collectionName);
+            } catch (_) { /* Keep original cache if backup cannot be saved. */ return; }
+          }
+          notifySubscribers(collectionName, deduplicateById(items));
         },
         (error) => {
           console.warn(`Firestore subscription notice for ${collectionName}:`, error.message);
@@ -656,3 +546,4 @@ export const resetEntireSystemToFresh = async (): Promise<boolean> => {
     throw err;
   }
 };
+

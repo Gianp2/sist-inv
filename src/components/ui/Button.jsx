@@ -10,6 +10,7 @@ export const Button = React.forwardRef(
       isLoading = false,
       loading = false,
       disabled = false,
+      type = 'button',
       leftIcon: LeftIcon,
       rightIcon: RightIcon,
       children,
@@ -19,11 +20,11 @@ export const Button = React.forwardRef(
   ) => {
     const isSpinnerLoading = isLoading || loading;
     const baseStyles =
-      'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
+      'inline-flex items-center justify-center font-semibold rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
 
     const variants = {
       primary:
-        'bg-neutral-900 text-white hover:bg-neutral-800 active:bg-black focus:ring-neutral-900 shadow-2xs',
+        'bg-blue-700 text-white hover:bg-blue-800 active:bg-blue-900 focus:ring-blue-500 shadow-2xs',
       secondary:
         'bg-neutral-100 text-neutral-800 hover:bg-neutral-200 active:bg-neutral-300 focus:ring-neutral-400 border border-neutral-200/80',
       outline:
@@ -46,6 +47,8 @@ export const Button = React.forwardRef(
     return (
       <button
         ref={ref}
+        type={type}
+        aria-busy={isSpinnerLoading}
         disabled={disabled || isSpinnerLoading}
         className={cn(baseStyles, variants[variant], sizes[size], className)}
         {...props}
@@ -63,3 +66,4 @@ export const Button = React.forwardRef(
 );
 
 Button.displayName = 'Button';
+

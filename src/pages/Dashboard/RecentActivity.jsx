@@ -1,7 +1,7 @@
 import { formatDate, formatCurrency } from '../../utils/formatters';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { ArrowUpRight, ArrowDownRight, CircleDollarSign, AlertTriangle } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, CircleDollarSign, AlertTriangle, Shirt } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export function RecentActivity({ movements = [], lowStockProducts = [] }) {
@@ -16,7 +16,7 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
         />
         <div className="space-y-3 mt-3">
           {(movements || []).slice(0, 5).map((m) => {
-            const isPositive = m.type === 'INGRESO' || m.type === 'VENTA' || m.type === 'APERTURA_CAJA';
+            const isPositive = m.type === 'INGRESO' || m.type === 'VENTA' || m.type === 'APERTURA_CAJA' || m.type === 'APERTURA';
             return (
               <div
                 key={m.id}
@@ -73,23 +73,19 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
         />
         <div className="space-y-3 mt-3">
           {(lowStockProducts || []).slice(0, 5).map((prod) => (
-            <div
+            <button type="button"
               key={prod.id}
               onClick={() => navigate('/stock')}
-              className="flex items-center justify-between p-3 rounded-xl bg-white border border-neutral-200 shadow-2xs hover:border-neutral-400 hover:shadow-xs transition-all cursor-pointer group"
+              className="w-full text-left flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-neutral-200 hover:border-blue-300 transition-all group"
             >
               <div className="flex items-center gap-3">
-                <img
-                  src={prod.images?.[0] || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=100&q=80'}
-                  alt={prod.name}
-                  className="w-10 h-10 rounded-lg object-cover bg-neutral-200"
-                />
+                {prod.images?.[0] ? <img src={prod.images[0]} alt={prod.name} className="w-10 h-10 rounded-lg object-cover bg-neutral-100" /> : <div className="w-10 h-10 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-500"><Shirt size={18}/></div>}
                 <div>
                   <p className="text-xs font-bold text-neutral-900 group-hover:text-neutral-950 truncate max-w-[180px]">
                     {prod.name}
                   </p>
                   <p className="text-[10px] text-neutral-500 font-medium">
-                    SKU: {prod.sku} • Mínimo: {prod.stockMin || 5}
+                    SKU: {prod.sku} • Mínimo: {prod.stockMin ?? 5}
                   </p>
                 </div>
               </div>
@@ -98,7 +94,7 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
                   {prod.stock === 0 ? 'Agotado' : `${prod.stock} un.`}
                 </Badge>
               </div>
-            </div>
+            </button>
           ))}
           {lowStockProducts.length === 0 && (
             <p className="text-xs text-neutral-500 text-center py-6 font-medium">
@@ -110,3 +106,4 @@ export function RecentActivity({ movements = [], lowStockProducts = [] }) {
     </div>
   );
 }
+

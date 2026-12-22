@@ -28,15 +28,17 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
       return v.id === selectedVariantId || vid === selectedVariantId;
     });
 
+    if (selectedProduct.variants?.length && !variant) { toast.error("Seleccioná un talle y color"); return; }
+    if (!Number.isSafeInteger(Number(quantity)) || Number(quantity) <= 0 || !Number.isFinite(Number(costPrice)) || Number(costPrice) < 0) { toast.error("Revisá la cantidad y el costo"); return; }
     const newItem = {
       productId: selectedProduct.id,
       productName: selectedProduct.name,
-      variantId: variant?.id || (selectedVariantId || null),
+      variantId: variant?.id || null,
       size: variant?.size || 'Único',
       color: variant?.color || 'Único',
-      quantity: Number(quantity) || 1,
-      costPrice: Number(costPrice) || selectedProduct.costPrice || 0,
-      total: (Number(quantity) || 1) * (Number(costPrice) || selectedProduct.costPrice || 0),
+      quantity: Number(quantity),
+      costPrice: Number(costPrice),
+      total: (Number(quantity)) * (Number(costPrice)),
     };
 
     setItems([...items, newItem]);
@@ -53,6 +55,7 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     if (items.length === 0) {
       toast.error('Agrega al menos una prenda a la compra');
       return;
@@ -70,6 +73,7 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
         registerCashExpense,
         paymentMethod,
       });
+      setItems([]); setNotes(""); setSupplierId(""); setSelectedProductId(""); setSelectedVariantId("");
       onClose();
     } catch (err) {
       console.error(err);
@@ -266,3 +270,4 @@ export function NuevaCompraModal({ isOpen, onClose, onSave, suppliers = [], prod
     </Modal>
   );
 }
+

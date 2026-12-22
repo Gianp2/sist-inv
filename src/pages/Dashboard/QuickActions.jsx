@@ -8,12 +8,12 @@ export function QuickActions() {
   const { can } = useAuth();
 
   const allActions = [
-    { label: 'Caja del Turno', icon: CircleDollarSign, variant: 'primary', onClick: () => navigate('/caja'), permission: 'cash.view' },
-    { label: 'Consultar Stock', icon: Boxes, variant: 'outline', onClick: () => navigate('/stock'), permission: 'stock.view' },
-    { label: 'Catálogo Prendas', icon: Shirt, variant: 'outline', onClick: () => navigate('/productos'), permission: 'products.view' },
-    { label: 'Clientes', icon: Users, variant: 'outline', onClick: () => navigate('/clientes'), permission: 'clients.manage' },
-    { label: 'Compras Proveedor', icon: ArrowDownLeft, variant: 'outline', onClick: () => navigate('/compras'), permission: 'purchases.view' },
-    { label: 'Reportes y Balances', icon: BarChart3, variant: 'outline', onClick: () => navigate('/reportes'), permission: 'reports.view' },
+    { label: 'Ir a caja', icon: CircleDollarSign, variant: 'primary', onClick: () => navigate('/caja'), permission: 'cash.view' },
+    { label: 'Ver stock', icon: Boxes, variant: 'outline', onClick: () => navigate('/stock'), permission: 'stock.view' },
+    { label: 'Productos', icon: Shirt, variant: 'outline', onClick: () => navigate('/productos'), permission: 'products.view' },
+    { label: 'Clientes', icon: Users, variant: 'outline', onClick: () => navigate('/clientes'), permission: 'customers.view' },
+    { label: 'Compras', icon: ArrowDownLeft, variant: 'outline', onClick: () => navigate('/compras'), permission: 'purchases.view' },
+    { label: 'Reportes', icon: BarChart3, variant: 'outline', onClick: () => navigate('/reportes'), permission: 'reports.view' },
   ];
 
   const visibleActions = allActions.filter((act) => !act.permission || can(act.permission));
@@ -35,3 +35,4 @@ export function QuickActions() {
     </div>
   );
 }
+

@@ -5,7 +5,7 @@ import { Toaster } from 'sonner';
 import { SettingsProvider } from './context/SettingsContext';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { CashProvider } from './context/CashContext';
+
 
 // Layout & Guards
 import { MainLayout } from './layouts/MainLayout';
@@ -36,7 +36,7 @@ export default function App() {
     <ThemeProvider>
       <SettingsProvider>
         <AuthProvider>
-          <CashProvider>
+
             <Router>
             <Toaster
               position="top-right"
@@ -188,9 +188,10 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Router>
-        </CashProvider>
+
       </AuthProvider>
       </SettingsProvider>
     </ThemeProvider>
   );
 }
+

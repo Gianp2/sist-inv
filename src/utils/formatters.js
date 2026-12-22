@@ -2,7 +2,7 @@
 
 export const formatCurrency = (amount, currencySymbol = '$') => {
   if (amount === undefined || amount === null || isNaN(amount)) {
-    return `${currencySymbol} 0.00`;
+    return `${currencySymbol} 0,00`;
   }
   return `${currencySymbol} ${Number(amount).toLocaleString('es-AR', {
     minimumFractionDigits: 2,
@@ -64,4 +64,12 @@ export const truncateText = (text, maxLength = 30) => {
   if (!text) return '';
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
+};
+
+
+// Calendar dates for the business, independent of browser/server timezone.
+export const businessDate = (value = new Date()) => {
+  const date = value?.toDate ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 };
